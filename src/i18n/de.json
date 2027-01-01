@@ -6,6 +6,8 @@
     "direction": "ltr"
   },
   "meta.description": "Wie viel Energie braucht dein Code? Programmiersprachen im Vergleich bei gleichen Aufgaben.",
+  "llms.status": "Es wurden noch keine Ergebnisse veröffentlicht. Der Vergleich auf der Startseite zeigt erfundene Beispieldaten: Sprachen und Werte sind nicht gemessen.",
+  "llms.pages": "Seiten",
   "nav.home": "Start",
   "nav.components": "Komponenten",
   "nav.menu": "Menü",

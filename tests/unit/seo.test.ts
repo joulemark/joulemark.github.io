@@ -23,7 +23,13 @@ test('announces the sitemap only after the preview', () => {
   assert.match(robots(false), /Sitemap: https:\/\/joulemark\.dev\/sitemap\.xml/);
 });
 
+test('allows AI crawlers explicitly after the preview, and blocks none', () => {
+  assert.match(robots(false), /^# All AI crawlers.*allowed\.\nUser-agent: \*\nAllow: \/\n/);
+  assert.doesNotMatch(robots(false), /Disallow/);
+  assert.equal(robots(true), 'User-agent: *\nAllow: /\n');
+});
+
 test('serves both files', async () => {
   assert.match(await getSitemap().text(), /<urlset/);
-  assert.match(await getRobots().text(), /^User-agent: \*/);
+  assert.match(await getRobots().text(), /User-agent: \*/);
 });

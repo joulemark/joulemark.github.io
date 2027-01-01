@@ -90,3 +90,26 @@ test('titles, descriptions, and canonical addresses are unique and complete', ()
 test('robots.txt allows crawling during the preview', () => {
   assert.equal(readFileSync('dist/robots.txt', 'utf8'), 'User-agent: *\nAllow: /\n');
 });
+
+const structuredData = (html: string) =>
+  [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map(
+    (match) => JSON.parse(match[1] ?? '') as { '@graph': Record<string, unknown>[] },
+  );
+
+test('indexable pages, and only those, describe themselves in JSON-LD', () => {
+  for (const { file, html } of pages) {
+    const found = structuredData(html);
+    const expected = indexable.some((page) => page.file === file);
+    assert.equal(found.length, expected ? 1 : 0, file);
+    if (expected) assert.equal(found[0]?.['@graph'][1]?.['url'], address(file), file);
+  }
+});
+
+test('llms.txt lists exactly the indexable pages of its language', () => {
+  for (const prefix of ['', 'de/']) {
+    const body = readFileSync(join('dist', prefix, 'llms.txt'), 'utf8');
+    const listed = [...body.matchAll(/\]\(([^)]+\/)\)/g)].map((match) => match[1] ?? '');
+    const built = indexable.filter(({ file }) => file.startsWith('de/') === (prefix === 'de/'));
+    assert.deepEqual(listed.sort(), built.map(({ file }) => address(file)).sort());
+  }
+});
