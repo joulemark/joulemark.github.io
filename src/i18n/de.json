@@ -1,5 +1,10 @@
 {
-  "language.name": "Deutsch",
+  "$meta": {
+    "name": "Deutsch",
+    "maintenance": "project",
+    "released": true,
+    "direction": "ltr"
+  },
   "meta.description": "Wie viel Energie braucht dein Code? Programmiersprachen im Vergleich bei gleichen Aufgaben.",
   "nav.home": "Start",
   "nav.components": "Komponenten",
@@ -126,7 +131,7 @@
   "contribute.language.text": "Jede Sprache hat ein eigenes Repository. Es setzt die Tasks mit demselben Algorithmus um und stellt diese Rezepte bereit. Repositories für C und C# gibt es; Ergebnisse sind noch nicht veröffentlicht.",
   "contribute.translate": "Diese Website übersetzen",
   "contribute.translate.step1": "src/i18n/en.json in eine Datei mit deinem Sprachkürzel kopieren.",
-  "contribute.translate.step2": "Die Werte übersetzen. Vorlagen müssen nicht geändert werden.",
+  "contribute.translate.step2": "Den Block $meta setzen (name, maintenance \"community\", released, direction) und die Werte übersetzen. Vorlagen müssen nicht geändert werden.",
   "contribute.translate.step3": "Einen Pull Request öffnen. Die Prüfungen vergleichen Schlüssel, Platzhalter und Zahlen.",
   "contribute.translate.rule": "Eine Sprache erscheint ab 90 % im Menü und bleibt dann gelistet. Fehlende Texte werden auf Englisch gezeigt.",
   "contribute.status": "Sprache der Website",

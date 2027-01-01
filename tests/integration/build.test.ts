@@ -33,7 +33,7 @@ test('the output is served without Jekyll', () => {
 for (const { file, html } of pages) {
   test(`${file} is well formed`, () => {
     const locale = file.startsWith('de/') ? 'de' : 'en';
-    assert.match(html, new RegExp(`<html lang="${locale}"`));
+    assert.match(html, new RegExp(`<html lang="${locale}" dir="ltr"`));
     assert.equal(html.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1');
     assert.match(html, /name="robots" content="noindex"/, 'the preview is not indexed');
     assert.match(html, /<title>[^<]+ · Joulemark<\/title>/);

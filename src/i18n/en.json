@@ -1,5 +1,10 @@
 {
-  "language.name": "English",
+  "$meta": {
+    "name": "English",
+    "maintenance": "project",
+    "released": true,
+    "direction": "ltr"
+  },
   "meta.description": "How much energy does your code use? Programming languages compared on the same tasks.",
   "nav.home": "Home",
   "nav.components": "Components",
@@ -126,7 +131,7 @@
   "contribute.language.text": "Each language has its own repository. It implements the tasks with the same algorithm and provides these recipes. Repositories for C and C# exist; no results are published yet.",
   "contribute.translate": "Translate this site",
   "contribute.translate.step1": "Copy src/i18n/en.json to a file named after your language code.",
-  "contribute.translate.step2": "Translate the values. No template change is needed.",
+  "contribute.translate.step2": "Set the $meta block (name, maintenance \"community\", released, direction) and translate the values. No template change is needed.",
   "contribute.translate.step3": "Open a pull request. The checks compare keys, placeholders, and numbers.",
   "contribute.translate.rule": "A language appears in the menu from 90 % and then stays listed. Missing texts are shown in English.",
   "contribute.status": "Site language",

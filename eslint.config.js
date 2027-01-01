@@ -12,6 +12,10 @@ export default defineConfig(
   astro.configs['jsx-a11y-strict'],
   { languageOptions: { globals: { ...globals.node } } },
   {
+    // `const { $meta: _meta, ...rest }` drops a key on purpose.
+    rules: { '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }] },
+  },
+  {
     // Scrollable regions must be keyboard reachable (WCAG 2.1.1), which this rule does not know.
     files: ['src/components/CodeBlock.astro', 'src/components/DataTable.astro'],
     rules: { 'astro/jsx-a11y/no-noninteractive-tabindex': 'off' },
