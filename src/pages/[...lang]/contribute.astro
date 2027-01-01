@@ -1,0 +1,49 @@
+---
+import ActionLink from '../../components/ActionLink.astro';
+import Card from '../../components/Card.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import DataTable from '../../components/DataTable.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Steps from '../../components/Steps.astro';
+import { translationStatus } from '../../i18n/index.ts';
+import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+const recipes =
+  'just install\njust build <task> <variant>\njust run <task> <variant> <size>\njust validate <task> <variant>\njust uninstall';
+---
+
+<BaseLayout locale={locale} title={t('contribute.title')} page="contribute/">
+  <PageIntro title={t('contribute.title')} lead={t('contribute.lead')} />
+  <Card title={t('contribute.language')}>
+    <p>{t('contribute.language.text')}</p>
+    <CodeBlock code={recipes} />
+  </Card>
+  <Card title={t('contribute.translate')}>
+    <Steps
+      ordered
+      items={(['step1', 'step2', 'step3'] as const).map((s) => t(`contribute.translate.${s}`))}
+    />
+    <p>{t('contribute.translate.rule')}</p>
+    <DataTable
+      caption={t('contribute.translate')}
+      columns={[t('contribute.status'), t('contribute.translated')]}
+      rows={translationStatus.map(({ name, share }) => [name, percent.format(share)])}
+    />
+  </Card>
+  <Card title={t('contribute.guidelines')}>
+    <Steps
+      items={(['rule1', 'rule2', 'rule3', 'rule4', 'rule5'] as const).map((s) =>
+        t(`contribute.${s}`),
+      )}
+    />
+    <div>
+      <ActionLink href="https://github.com/joulemark">{t('contribute.github')}</ActionLink>
+    </div>
+  </Card>
+</BaseLayout>

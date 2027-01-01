@@ -93,6 +93,15 @@ test('the menu replaces the navigation on narrow screens', async ({ page, isMobi
   await expect(page).toHaveURL('/components/');
 });
 
+test('the navigation never wraps', async ({ page }) => {
+  for (const width of [390, 760, 961, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/de/');
+    const header = await page.locator('header').boundingBox();
+    expect(header?.height, `${width}px`).toBeLessThan(100);
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
