@@ -1,9 +1,12 @@
 ---
+import ActionLink from '../../components/ActionLink.astro';
 import Card from '../../components/Card.astro';
 import CardGrid from '../../components/CardGrid.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { localeStaticPaths, translator } from '../../i18n/index.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localePath } from '../../lib/i18n-core.ts';
+import { SUPPORT } from '../../lib/site.ts';
 
 export const getStaticPaths = localeStaticPaths;
 
@@ -23,5 +26,11 @@ const t = translator(locale);
     <Card title={t('about.contact')}>
       <p>{t('about.contact.text')}</p>
     </Card>
+    {SUPPORT && (
+      <Card title={t('about.support')}>
+        <p>{t('about.support.text')}</p>
+        <ActionLink href={localePath(locale, 'support/')}>{t('support.title')}</ActionLink>
+      </Card>
+    )}
   </CardGrid>
 </BaseLayout>

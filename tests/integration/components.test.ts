@@ -21,6 +21,7 @@ import * as About from '../../src/pages/[...lang]/about.astro';
 import * as Contribute from '../../src/pages/[...lang]/contribute.astro';
 import * as License from '../../src/pages/[...lang]/license.astro';
 import * as Method from '../../src/pages/[...lang]/method.astro';
+import * as Support from '../../src/pages/[...lang]/support.astro';
 import * as Home from '../../src/pages/[...lang]/index.astro';
 import type { Dataset } from '../../src/lib/factors.ts';
 
@@ -136,6 +137,12 @@ test('the task pages describe every task in every locale', async () => {
     }
   }
   assert.match(await render(Task.default, { locale: 'de', task: 'n-body' }), /50\.000\.000/);
+});
+
+test('funding is off: no support route, footer link, or About paragraph', async () => {
+  assert.deepEqual(Support.getStaticPaths(), []);
+  const about = await render(About.default, { locale: 'en' });
+  assert.doesNotMatch(about, /href="\/support\/"|Support never influences/);
 });
 
 test('the content pages render in every locale', async () => {
