@@ -85,10 +85,18 @@ test('NavLinks and LanguageMenu mark the current page and keep it', async () => 
 });
 
 test('BaseLayout sets language, title, and indexing', async () => {
-  const hidden = await render(BaseLayout, { locale: 'de', title: 'T', noindex: true });
+  const hidden = await render(BaseLayout, {
+    locale: 'de',
+    title: 'T',
+    description: 'D',
+    noindex: true,
+  });
   assert.match(hidden, /<html lang="de"/);
   assert.match(hidden, /content="noindex"/);
-  assert.match(await render(BaseLayout, { locale: 'en', title: 'T' }), /<html lang="en"/);
+  assert.match(
+    await render(BaseLayout, { locale: 'en', title: 'T', description: 'D' }),
+    /<html lang="en"/,
+  );
 });
 
 test('FactorComparison shows an empty state without results', async () => {

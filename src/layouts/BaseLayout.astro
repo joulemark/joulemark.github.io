@@ -2,21 +2,23 @@
 import type { PageId } from '../lib/pages.ts';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { translator } from '../i18n/index.ts';
+import { locales, translator } from '../i18n/index.ts';
+import { alternates, pageUrl } from '../lib/seo.ts';
+import { PREVIEW } from '../lib/site.ts';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
 interface Props {
   locale: string;
   title: string;
+  /** Unique, translated summary of this page. */
+  description: string;
   /** Path below the locale root, for example "" or "components/". Omit for pages without one. */
   page?: PageId | undefined;
   noindex?: boolean;
 }
-const { locale, title, page, noindex = false } = Astro.props;
+const { locale, title, description, page, noindex = false } = Astro.props;
 const t = translator(locale);
-// Keeps the public preview out of search engines while the data is invented. Remove at launch.
-const preview = true;
 ---
 
 <!doctype html>
@@ -25,9 +27,23 @@ const preview = true;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="description" content={t('meta.description')} />
-    {(preview || noindex) && <meta name="robots" content="noindex" />}
+    <meta name="description" content={description} />
+    {(PREVIEW || noindex) && <meta name="robots" content="noindex" />}
     <title>{title} · Joulemark</title>
+    <meta property="og:site_name" content="Joulemark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={locale} />
+    {page !== undefined && (
+      <>
+        <link rel="canonical" href={pageUrl(locale, page)} />
+        <meta property="og:url" content={pageUrl(locale, page)} />
+        {alternates(locales, page).map(({ lang, href }) => (
+          <link rel="alternate" hreflang={lang} href={href} />
+        ))}
+      </>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline src="/theme.js"></script>
   </head>

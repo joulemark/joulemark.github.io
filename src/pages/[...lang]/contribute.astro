@@ -18,7 +18,12 @@ const recipes =
   'just install\njust build <task> <variant>\njust run <task> <variant> <size>\njust validate <task> <variant>\njust uninstall';
 ---
 
-<BaseLayout locale={locale} title={t('contribute.title')} page="contribute/">
+<BaseLayout
+  locale={locale}
+  description={t('contribute.lead')}
+  title={t('contribute.title')}
+  page="contribute/"
+>
   <PageIntro title={t('contribute.title')} lead={t('contribute.lead')} />
   <Card title={t('contribute.language')}>
     <p>{t('contribute.language.text')}</p>

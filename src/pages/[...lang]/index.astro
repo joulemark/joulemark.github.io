@@ -14,7 +14,7 @@ const t = translator(locale);
 const data = parseDataset(sample);
 ---
 
-<BaseLayout locale={locale} title={t('nav.home')} page="">
+<BaseLayout locale={locale} description={t('meta.description')} title={t('nav.home')} page="">
   {data.illustrative && <Notice>{t('notice.sample')}</Notice>}
   <PageIntro title={t('home.title')} lead={t('home.lead')} />
   <FactorComparison locale={locale} data={data} />

@@ -19,7 +19,13 @@ const { locale } = Astro.props;
 const t = translator(locale);
 ---
 
-<BaseLayout locale={locale} title={t('components.title')} page="components/" noindex>
+<BaseLayout
+  locale={locale}
+  description={t('components.lead')}
+  title={t('components.title')}
+  page="components/"
+  noindex
+>
   <Notice>{t('notice.sample')}</Notice>
   <PageIntro title={t('components.title')} lead={t('components.lead')} />
   <CardGrid>

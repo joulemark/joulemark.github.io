@@ -1,7 +1,8 @@
 import { defineConfig } from 'astro/config';
+import { SITE } from './src/lib/site.ts';
 
 export default defineConfig({
-  site: 'https://joulemark.dev',
+  site: SITE,
   trailingSlash: 'always',
   // Content Security Policy: first-party resources only.
   security: {
