@@ -13,6 +13,10 @@ import Tabs from '../../src/components/Tabs.astro';
 import BaseLayout from '../../src/layouts/BaseLayout.astro';
 import NotFound from '../../src/pages/404.astro';
 import * as Components from '../../src/pages/[...lang]/components.astro';
+import * as Task from '../../src/pages/[...lang]/tasks/[task].astro';
+import * as Tasks from '../../src/pages/[...lang]/tasks/index.astro';
+import tasks from '../../src/data/tasks.json';
+import { TASK_IDS } from '../../src/lib/tasks.ts';
 import * as Home from '../../src/pages/[...lang]/index.astro';
 import type { Dataset } from '../../src/lib/factors.ts';
 
@@ -104,4 +108,20 @@ test('the pages render in every locale', async () => {
   assert.match(await render(NotFound, {}), /404/);
   assert.equal(Home.getStaticPaths().length, 2);
   assert.equal(Components.getStaticPaths().length, 2);
+});
+
+test('the task pages describe every task in every locale', async () => {
+  assert.deepEqual(Object.keys(tasks.tasks), [...TASK_IDS]);
+  assert.equal(Tasks.getStaticPaths().length, 2);
+  assert.equal(Task.getStaticPaths().length, 2 * TASK_IDS.length);
+  for (const locale of ['en', 'de']) {
+    const overview = await render(Tasks.default, { locale });
+    for (const task of TASK_IDS) {
+      assert.match(overview, new RegExp(`tasks/${task}/`));
+      const page = await render(Task.default, { locale, task });
+      assert.match(page, new RegExp(`just run ${task} `));
+      assert.match(page, new RegExp(`samples/blob/[0-9a-f]+/tasks/${task}/README.md`));
+    }
+  }
+  assert.match(await render(Task.default, { locale: 'de', task: 'n-body' }), /50\.000\.000/);
 });

@@ -1,0 +1,33 @@
+---
+import ActionLink from '../../../components/ActionLink.astro';
+import Card from '../../../components/Card.astro';
+import CardGrid from '../../../components/CardGrid.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import data from '../../../data/tasks.json';
+import { localeStaticPaths, translator } from '../../../i18n/index.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localePath } from '../../../lib/i18n-core.ts';
+import { TASK_IDS } from '../../../lib/tasks.ts';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+---
+
+<BaseLayout locale={locale} title={t('tasks.title')} page="tasks/">
+  <PageIntro title={t('tasks.title')} lead={t('tasks.lead')} />
+  <CardGrid>
+    {TASK_IDS.map((id) => (
+      <Card title={id} scope={data.tasks[id].category}>
+        <p>{t(`task.${id}.summary`)}</p>
+        <div>
+          <ActionLink href={localePath(locale, `tasks/${id}/`)}>
+            {t('task.read')}
+            <span class="visually-hidden">: {id}</span>
+          </ActionLink>
+        </div>
+      </Card>
+    ))}
+  </CardGrid>
+</BaseLayout>
