@@ -1,3 +1,5 @@
+import type { PageId } from './pages.ts';
+
 export type Messages = Record<string, string>;
 
 export const DEFAULT_LOCALE = 'en';
@@ -24,7 +26,7 @@ export function listedLocales(all: Record<string, Messages>): string[] {
     .sort((a, b) => (a === DEFAULT_LOCALE ? -1 : b === DEFAULT_LOCALE ? 1 : a.localeCompare(b)));
 }
 
-/** `/` for the default locale, `/<code>/` for the others. `page` is "" or "name/". */
-export function localePath(locale: string, page = ''): string {
+/** `/` for the default locale, `/<code>/` for the others. */
+export function localePath(locale: string, page: PageId = ''): string {
   return locale === DEFAULT_LOCALE ? `/${page}` : `/${locale}/${page}`;
 }

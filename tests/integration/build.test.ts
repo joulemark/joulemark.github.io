@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { test } from 'node:test';
+import { PAGES } from '../../src/lib/pages.ts';
 
 assert.ok(existsSync('dist'), 'Run `just build` first');
 
@@ -17,7 +18,7 @@ const attributes = (html: string, name: string) =>
 
 test('every locale has every page', () => {
   const files = new Set(pages.map((page) => page.file));
-  for (const file of ['index.html', 'components/index.html']) {
+  for (const file of PAGES.map((page) => `${page}index.html`)) {
     assert.ok(files.has(file), file);
     assert.ok(files.has(`de/${file}`), `de/${file}`);
   }
