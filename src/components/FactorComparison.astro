@@ -4,6 +4,7 @@ import { CATEGORIES, MEASURES, factors, type Dataset } from '../lib/factors.ts';
 import BarList from './BarList.astro';
 import Card from './Card.astro';
 import DataTable from './DataTable.astro';
+import Hero from './Hero.astro';
 import Tabs from './Tabs.astro';
 
 interface Props {
@@ -20,39 +21,44 @@ const categories = CATEGORIES.map((id) => ({
 const measures = MEASURES.map((id) => ({ id, label: t(`measure.${id}`) }));
 ---
 
-<Card title={t('home.chart.title')} scope={t('home.chart.scope')}>
-  <Tabs name="category" label={t('category.label')} items={categories}>
-    {categories.map((category) => (
-      <div slot={category.id}>
-        {category.rows.length === 0 ? (
-          <p>{t('home.empty')}</p>
-        ) : (
-          <Tabs name={`measure-${category.id}`} label={t('measure.label')} items={measures}>
-            {measures.map((measure) => (
-              <div slot={measure.id}>
-                <BarList
-                  items={category.rows
-                    .toSorted((a, b) => a[measure.id] - b[measure.id])
-                    .map((row) => ({
-                      name: row.name,
-                      value: row[measure.id],
-                      label: `${formatFactor(locale, row[measure.id])} ×`,
-                      highlight: row.id === data.reference,
-                    }))}
-                />
-              </div>
-            ))}
-          </Tabs>
-        )}
-      </div>
-    ))}
-  </Tabs>
-</Card>
+<Hero locale={locale}>
+  <Card title={t('home.chart.title')} scope={t('home.chart.scope')}>
+    <Tabs name="category" label={t('category.label')} items={categories}>
+      {categories.map((category) => (
+        <div slot={category.id}>
+          {category.rows.length === 0 ? (
+            <p>{t('home.empty')}</p>
+          ) : (
+            <Tabs name={`measure-${category.id}`} label={t('measure.label')} items={measures}>
+              {measures.map((measure) => (
+                <div slot={measure.id}>
+                  <BarList
+                    items={category.rows
+                      .toSorted((a, b) => a[measure.id] - b[measure.id])
+                      .map((row) => ({
+                        name: row.name,
+                        value: row[measure.id],
+                        label: `${formatFactor(locale, row[measure.id])} ×`,
+                        highlight: row.id === data.reference,
+                      }))}
+                  />
+                </div>
+              ))}
+            </Tabs>
+          )}
+        </div>
+      ))}
+    </Tabs>
+  </Card>
+</Hero>
 
 {categories
   .filter((category) => category.rows.length > 0)
-  .map((category) => (
-    <Card title={`${t('home.table.title')}: ${category.label}`}>
+  .map((category, index) => (
+    <Card
+      id={index === 0 ? 'factor-tables' : undefined}
+      title={`${t('home.table.title')}: ${category.label}`}
+    >
       <DataTable
         caption={`${t('home.table.title')}: ${category.label}`}
         columns={[t('table.language'), ...measures.map((measure) => measure.label)]}

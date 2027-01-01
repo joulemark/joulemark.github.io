@@ -1,12 +1,14 @@
 ---
 interface Props {
   title: string;
+  /** Anchor for links within a page. */
+  id?: string | undefined;
   scope?: string;
 }
-const { title, scope } = Astro.props;
+const { title, scope, id } = Astro.props;
 ---
 
-<section>
+<section id={id}>
   <div>
     <h2>{title}</h2>
     {scope && <p class="scope">{scope}</p>}

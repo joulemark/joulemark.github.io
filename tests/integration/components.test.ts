@@ -5,6 +5,7 @@ import ActionLink from '../../src/components/ActionLink.astro';
 import BarList from '../../src/components/BarList.astro';
 import Card from '../../src/components/Card.astro';
 import FactorComparison from '../../src/components/FactorComparison.astro';
+import Hero from '../../src/components/Hero.astro';
 import LanguageMenu from '../../src/components/LanguageMenu.astro';
 import NavLinks from '../../src/components/NavLinks.astro';
 import PageIntro from '../../src/components/PageIntro.astro';
@@ -155,4 +156,11 @@ test('the content pages render in every locale', async () => {
   assert.match(contribute, /100\s%/);
   assert.match(await render(License.default, { locale: 'en' }), /CC BY 4\.0/);
   assert.match(await render(Method.default, { locale: 'en' }), /GCC/);
+});
+
+test('the hero links the tables and the method and shows real commands', async () => {
+  const html = await render(Hero, { locale: 'de' });
+  assert.match(html, /href="#factor-tables"/);
+  assert.match(html, /href="\/de\/method\/"/);
+  assert.match(html, /just validate n-body/);
 });

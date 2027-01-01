@@ -1,0 +1,84 @@
+---
+// Statement, links, and a terminal block with commands that work today, next to the preview
+// chart from the slot. On narrow screens the chart comes second so data shows early.
+import { translator } from '../i18n/index.ts';
+import { localePath } from '../lib/i18n-core.ts';
+import ActionLink from './ActionLink.astro';
+import Card from './Card.astro';
+import CodeBlock from './CodeBlock.astro';
+import PageIntro from './PageIntro.astro';
+
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const t = translator(locale);
+const commands = [
+  'git clone https://github.com/joulemark/language-c',
+  'cd language-c',
+  'just install',
+  'just list',
+  'just build n-body <variant>',
+  'just validate n-body <variant>',
+].join('\n');
+---
+
+<div class="hero">
+  <div class="intro">
+    <PageIntro title={t('home.title')} lead={t('home.lead')}>
+      <div class="links">
+        <ActionLink href="#factor-tables" primary>
+          {t('home.link.results')}
+        </ActionLink>
+        <ActionLink href={localePath(locale, 'method/')}>{t('home.link.method')}</ActionLink>
+      </div>
+    </PageIntro>
+  </div>
+  <div class="preview">
+    <slot />
+  </div>
+  <div class="terminal">
+    <Card title={t('home.terminal.title')} scope={t('home.terminal.scope')}>
+      <CodeBlock code={commands} />
+    </Card>
+  </div>
+</div>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template:
+      'intro preview' auto
+      'terminal preview' 1fr / minmax(0, 2fr) minmax(0, 3fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .intro {
+    grid-area: intro;
+  }
+
+  .preview {
+    grid-area: preview;
+    min-width: 0;
+  }
+
+  .terminal {
+    grid-area: terminal;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+
+  @media (width <= 60rem) {
+    .hero {
+      grid-template:
+        'intro' auto
+        'preview' auto
+        'terminal' auto / minmax(0, 1fr);
+    }
+  }
+</style>

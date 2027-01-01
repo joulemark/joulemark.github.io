@@ -71,6 +71,14 @@ test('a blocked or unexpected storage does not break the switch', async ({ page 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
+for (const path of ['/', '/de/']) {
+  test(`${path} shows data without scrolling`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'wide screens only; the hero stacks on narrow ones');
+    await page.goto(path);
+    await expect(page.locator('.bars li:visible').first()).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test('the language menu keeps the current page', async ({ page }) => {
   await page.goto('/components/');
   await page.locator('summary[aria-label*="Language"]').click();
