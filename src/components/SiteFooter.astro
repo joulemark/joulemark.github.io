@@ -1,14 +1,24 @@
 ---
-import { translator } from '../i18n/index.ts';
+import { translator, type MessageKey } from '../i18n/index.ts';
+import { localePath } from '../lib/i18n-core.ts';
+import type { PageId } from '../lib/pages.ts';
 import GitHubLink from './GitHubLink.astro';
 
 interface Props {
   locale: string;
 }
-const t = translator(Astro.props.locale);
+const { locale } = Astro.props;
+const t = translator(locale);
+const links: { page: PageId; label: MessageKey }[] = [
+  { page: 'about/', label: 'nav.about' },
+  { page: 'license/', label: 'nav.license' },
+];
 ---
 
 <footer class="container">
+  {links.map(({ page, label }) => (
+    <a href={localePath(locale, page)}>{t(label)}</a>
+  ))}
   <GitHubLink label={t('footer.github')} />
 </footer>
 
@@ -20,5 +30,11 @@ const t = translator(Astro.props.locale);
     padding-block: 1.5rem;
     border-top: 1px solid var(--line);
     font-size: 0.9375rem;
+  }
+
+  footer > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 </style>

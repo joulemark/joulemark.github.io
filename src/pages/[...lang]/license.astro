@@ -1,0 +1,36 @@
+---
+import Card from '../../components/Card.astro';
+import DataTable from '../../components/DataTable.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Steps from '../../components/Steps.astro';
+import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+---
+
+<BaseLayout locale={locale} title={t('license.title')} page="license/">
+  <PageIntro title={t('license.title')} lead={t('license.lead')} />
+  <Card title={t('license.overview')}>
+    <DataTable
+      caption={t('license.overview')}
+      columns={[t('license.content'), t('license.terms')]}
+      rows={[
+        [t('license.code'), 'MIT'],
+        [t('license.data'), 'CC BY 4.0'],
+        [t('license.historic'), t('license.historic.terms')],
+        [t('license.brand'), t('license.reserved')],
+        [t('license.fonts'), 'SIL OFL 1.1'],
+      ]}
+    />
+  </Card>
+  <Card title={t('license.use')}>
+    <Steps items={[t('license.use1'), t('license.use2')]} />
+  </Card>
+  <Card title={t('license.marks')}>
+    <p>{t('license.marks.text')}</p>
+  </Card>
+</BaseLayout>

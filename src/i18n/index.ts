@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, listedLocales, type Messages } from '../lib/i18n-core.ts';
+import { completeness, DEFAULT_LOCALE, listedLocales, type Messages } from '../lib/i18n-core.ts';
 import en from './en.json';
 
 // Every JSON file in this folder is a locale. Adding a language needs no template change.
@@ -9,6 +9,13 @@ const all = Object.fromEntries(
 
 export type MessageKey = keyof typeof en;
 export const locales = listedLocales(all);
+
+/** Share of translated texts per locale file, including locales not yet listed. */
+export const translationStatus = Object.entries(all).map(([code, messages]) => ({
+  code,
+  name: messages['language.name'] ?? code,
+  share: completeness(en, messages),
+}));
 
 export function translator(locale: string) {
   return (key: MessageKey): string => all[locale]?.[key] || en[key];

@@ -1,0 +1,45 @@
+---
+import Card from '../../components/Card.astro';
+import DataTable from '../../components/DataTable.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Steps from '../../components/Steps.astro';
+import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+---
+
+<BaseLayout locale={locale} title={t('method.title')} page="method/">
+  <PageIntro title={t('method.title')} lead={t('method.lead')} />
+  <Card title={t('method.protocol')}>
+    <Steps
+      ordered
+      items={(['step1', 'step2', 'step3', 'step4', 'step5'] as const).map((s) => t(`method.${s}`))}
+    />
+  </Card>
+  <Card title={t('method.hardware')}>
+    <p>{t('method.hardware.text')}</p>
+  </Card>
+  <Card title={t('method.statistics')}>
+    <p>{t('method.statistics.text')}</p>
+  </Card>
+  <Card title={t('method.factor')}>
+    <DataTable
+      caption={t('method.factor')}
+      columns={[t('method.rule'), t('method.how')]}
+      rows={[
+        [t('method.baseline'), t('method.baseline.how')],
+        [t('method.pertask'), t('method.pertask.how')],
+        [t('method.permeasure'), t('method.permeasure.how')],
+        [t('measure.overall'), t('method.overall.how')],
+        [t('measure.co2'), t('method.co2.how')],
+      ]}
+    />
+  </Card>
+  <Card title={t('method.limits')}>
+    <Steps items={(['limit1', 'limit2', 'limit3'] as const).map((s) => t(`method.${s}`))} />
+  </Card>
+</BaseLayout>

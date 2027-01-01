@@ -17,6 +17,10 @@ import * as Task from '../../src/pages/[...lang]/tasks/[task].astro';
 import * as Tasks from '../../src/pages/[...lang]/tasks/index.astro';
 import tasks from '../../src/data/tasks.json';
 import { TASK_IDS } from '../../src/lib/tasks.ts';
+import * as About from '../../src/pages/[...lang]/about.astro';
+import * as Contribute from '../../src/pages/[...lang]/contribute.astro';
+import * as License from '../../src/pages/[...lang]/license.astro';
+import * as Method from '../../src/pages/[...lang]/method.astro';
 import * as Home from '../../src/pages/[...lang]/index.astro';
 import type { Dataset } from '../../src/lib/factors.ts';
 
@@ -124,4 +128,16 @@ test('the task pages describe every task in every locale', async () => {
     }
   }
   assert.match(await render(Task.default, { locale: 'de', task: 'n-body' }), /50\.000\.000/);
+});
+
+test('the content pages render in every locale', async () => {
+  for (const page of [About, Contribute, License, Method]) {
+    assert.equal(page.getStaticPaths().length, 2);
+    for (const locale of ['en', 'de']) assert.match(await render(page.default, { locale }), /<h1/);
+  }
+  const contribute = await render(Contribute.default, { locale: 'de' });
+  assert.match(contribute, /Deutsch/);
+  assert.match(contribute, /100\s%/);
+  assert.match(await render(License.default, { locale: 'en' }), /CC BY 4\.0/);
+  assert.match(await render(Method.default, { locale: 'en' }), /GCC/);
 });

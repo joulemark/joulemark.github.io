@@ -1,0 +1,27 @@
+---
+import Card from '../../components/Card.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+---
+
+<BaseLayout locale={locale} title={t('about.title')} page="about/">
+  <PageIntro title={t('about.title')} lead={t('about.lead')} />
+  <CardGrid>
+    <Card title={t('about.why')}>
+      <p>{t('about.why.text')}</p>
+    </Card>
+    <Card title={t('about.who')}>
+      <p>{t('about.who.text')}</p>
+    </Card>
+    <Card title={t('about.contact')}>
+      <p>{t('about.contact.text')}</p>
+    </Card>
+  </CardGrid>
+</BaseLayout>
