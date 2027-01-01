@@ -1,5 +1,6 @@
 ---
 import { translator, type MessageKey } from '../i18n/index.ts';
+import { feedPath } from '../lib/feed.ts';
 import { localePath } from '../lib/i18n-core.ts';
 import type { PageId } from '../lib/pages.ts';
 import GitHubLink from './GitHubLink.astro';
@@ -19,6 +20,7 @@ const links: { page: PageId; label: MessageKey }[] = [
   {links.map(({ page, label }) => (
     <a href={localePath(locale, page)}>{t(label)}</a>
   ))}
+  <a href={feedPath(locale)}>{t('feed.link')}</a>
   <GitHubLink label={t('footer.github')} />
 </footer>
 
