@@ -33,6 +33,14 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
 
 The start page, the task pages, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparison uses invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list; set `PREVIEW` in `src/lib/site.ts` to `false` at launch. There are no published results.
 
+## Funding
+
+The Support page, its footer link, and the About paragraph are off and not built. To activate them,
+set `SUPPORT` in `src/lib/site.ts` to `true`, add real provider accounts to `SUPPORT_LINKS`, adjust
+the tests that expect it to be off, and add `.github/FUNDING.yml`. Before that: review the
+non-commercial statement in the imprint, add the payment provider to the privacy notice, and clarify
+the tax treatment.
+
 ## License
 
 MIT, see [LICENSE](https://github.com/joulemark/joulemark.github.io/blob/main/LICENSE).

@@ -1,0 +1,41 @@
+---
+import ActionLink from '../../components/ActionLink.astro';
+import Card from '../../components/Card.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Steps from '../../components/Steps.astro';
+import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localePath } from '../../lib/i18n-core.ts';
+import { SUPPORT, SUPPORT_LINKS } from '../../lib/site.ts';
+
+export const getStaticPaths = () => (SUPPORT ? localeStaticPaths() : []);
+
+const { locale } = Astro.props;
+const t = translator(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  description={t('support.lead')}
+  title={t('support.title')}
+  page="support/"
+>
+  <PageIntro title={t('support.title')} lead={t('support.lead')} />
+  <CardGrid>
+    <Card title={t('support.costs')} scope={t('support.costs.scope')}>
+      <Steps items={[t('support.cost1'), t('support.cost2'), t('support.cost3')]} />
+    </Card>
+    <Card title={t('support.ways')} scope={t('support.ways.scope')}>
+      {SUPPORT_LINKS.length === 0 && <p>{t('support.ways.none')}</p>}
+      {SUPPORT_LINKS.map(({ label, href }) => (
+        <ActionLink href={href}>{label}</ActionLink>
+      ))}
+      <p>{t('support.ways.time')}</p>
+      <ActionLink href={localePath(locale, 'contribute/')}>{t('contribute.title')}</ActionLink>
+    </Card>
+  </CardGrid>
+  <Card title={t('support.independence')}>
+    <p>{t('support.independence.text')}</p>
+  </Card>
+</BaseLayout>

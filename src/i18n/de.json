@@ -167,5 +167,21 @@
   "license.use1": "Ohne Rückfrage erlaubt: Joulemark beim Namen nennen und verlinken, zum Beispiel in Artikeln und Zitaten.",
   "license.use2": "Alles andere braucht eine schriftliche Erlaubnis, auch die Nutzung des Logos.",
   "license.marks": "Marken Dritter",
-  "license.marks.text": "GitHub und das GitHub-Logo sind Marken der GitHub, Inc. Das Symbol stammt aus Primer Octicons (MIT). Namen von Sprachen und Werkzeugen gehören ihren Inhabern."
+  "license.marks.text": "GitHub und das GitHub-Logo sind Marken der GitHub, Inc. Das Symbol stammt aus Primer Octicons (MIT). Namen von Sprachen und Werkzeugen gehören ihren Inhabern.",
+  "nav.support": "Unterstützen",
+  "about.support": "Unterstützen",
+  "about.support.text": "Manche Teile des Projekts kosten Geld. Unterstützung beeinflusst nie Tasks, Messungen oder Ergebnisse.",
+  "support.title": "Joulemark unterstützen",
+  "support.lead": "Hilf mit, die Teile des Projekts zu bezahlen, die Geld kosten.",
+  "support.costs": "Wofür die Unterstützung verwendet wird",
+  "support.costs.scope": "Geplante Verwendung",
+  "support.cost1": "Eigener Messrechner",
+  "support.cost2": "Strom für Messläufe",
+  "support.cost3": "Domain und Infrastruktur",
+  "support.ways": "So kannst du unterstützen",
+  "support.ways.scope": "Einfache Links, keine eingebetteten Widgets",
+  "support.ways.none": "Es ist noch kein Anbieter eingerichtet.",
+  "support.ways.time": "Auch Zeit zählt: Füge eine Sprache hinzu, übersetze diese Website oder verbessere einen Task.",
+  "support.independence": "Unabhängigkeit",
+  "support.independence.text": "Unterstützung beeinflusst nie Tasks, Messungen, Ergebnisse oder die Reihenfolge, in der Sprachen erscheinen. Wer unterstützt, bekommt keinen früheren Zugang zu Ergebnissen."
 }
