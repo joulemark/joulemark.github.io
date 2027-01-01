@@ -100,3 +100,15 @@ test('titles, descriptions, and canonical addresses are unique and complete', ()
 test('robots.txt allows crawling during the preview', () => {
   assert.equal(readFileSync('dist/robots.txt', 'utf8'), 'User-agent: *\nAllow: /\n');
 });
+
+test('every page links the feed of its language', () => {
+  for (const { file, html } of pages) {
+    const path = file.startsWith('de/') ? '/de/feed.xml' : '/feed.xml';
+    assert.match(
+      html,
+      new RegExp(`<link rel="alternate" type="application/rss\\+xml" title="[^"]+" href="${path}"`),
+      file,
+    );
+    assert.ok(existsSync(join('dist', path)), path);
+  }
+});

@@ -3,6 +3,7 @@ import type { PageId } from '../lib/pages.ts';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { direction, locales, translator } from '../i18n/index.ts';
+import { feedPath } from '../lib/feed.ts';
 import { alternates, pageUrl } from '../lib/seo.ts';
 import { PREVIEW } from '../lib/site.ts';
 import '../styles/tokens.css';
@@ -44,6 +45,12 @@ const t = translator(locale);
         ))}
       </>
     )}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={t('feed.title')}
+      href={feedPath(locale)}
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline src="/theme.js"></script>
   </head>

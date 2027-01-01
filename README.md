@@ -31,7 +31,7 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
 
 ## Status
 
-The start page, the task pages, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparison uses invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list; set `PREVIEW` in `src/lib/site.ts` to `false` at launch. There are no published results.
+The start page, the task pages, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparison uses invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list. Each site language has an RSS feed (`feed.xml` below its root), without entries until something is released; set `PREVIEW` in `src/lib/site.ts` to `false` at launch. There are no published results.
 
 ## Funding
 
