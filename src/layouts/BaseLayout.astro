@@ -15,6 +15,8 @@ interface Props {
 }
 const { locale, title, page, noindex = false } = Astro.props;
 const t = translator(locale);
+// Keeps the public preview out of search engines while the data is invented. Remove at launch.
+const preview = true;
 ---
 
 <!doctype html>
@@ -24,7 +26,7 @@ const t = translator(locale);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content={t('meta.description')} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {(preview || noindex) && <meta name="robots" content="noindex" />}
     <title>{title} · Joulemark</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline src="/theme.js"></script>

@@ -27,7 +27,7 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
 
 ## Status
 
-The start page, a component overview, and a 404 page exist, with invented data. Nothing is deployed and there are no published results.
+The start page, a component overview, and a 404 page exist, with invented data. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines. There are no published results.
 
 ## License
 
