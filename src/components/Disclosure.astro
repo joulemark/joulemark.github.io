@@ -20,6 +20,7 @@ const { label, class: className } = Astro.props;
   details {
     position: relative;
   }
+
   summary {
     display: inline-flex;
     align-items: center;
@@ -31,9 +32,11 @@ const { label, class: className } = Astro.props;
     cursor: pointer;
     list-style: none;
   }
+
   summary::-webkit-details-marker {
     display: none;
   }
+
   .panel {
     position: absolute;
     right: 0;
@@ -45,6 +48,7 @@ const { label, class: className } = Astro.props;
     background: var(--surface);
     border: 1px solid var(--border);
   }
+
   .panel :global(a) {
     display: flex;
     align-items: center;

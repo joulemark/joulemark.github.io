@@ -7,7 +7,7 @@ const css = readFileSync('src/styles/tokens.css', 'utf8').toLowerCase();
 const property = (name: string) => `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 test('tokens.css carries every brand color of both themes', () => {
-  const blocks = css.split('{').map((part) => part.split('}')[0]!);
+  const blocks = css.split('{').map((part) => part.slice(0, part.indexOf('}')));
   for (const [theme, colors] of Object.entries<Record<string, string>>(tokens.color)) {
     const own = blocks.filter((block) => block.includes(`color-scheme: ${theme};`));
     assert.ok(own.length > 0, theme);

@@ -26,20 +26,25 @@ const { label } = Astro.props;
     color: var(--text);
     cursor: pointer;
   }
+
   button[hidden] {
     display: none;
   }
+
   button :global(.moon),
   :global(:root[data-theme='light']) button :global(.sun) {
     display: none;
   }
+
   :global(:root[data-theme='light']) button :global(.moon) {
     display: block;
   }
+
   @media (prefers-color-scheme: light) {
     :global(:root:not([data-theme])) button :global(.sun) {
       display: none;
     }
+
     :global(:root:not([data-theme])) button :global(.moon) {
       display: block;
     }

@@ -72,10 +72,14 @@ export function factors(data: Dataset, category: Category): FactorRow[] {
     data.results.find((r) => r.task === task && r.language === language);
 
   return Object.entries(data.languages).flatMap(([id, name]) => {
-    const pairs = tasks.map((task) => [find(task, id), find(task, data.reference)] as const);
-    if (pairs.some(([own, base]) => !own || !base)) return [];
+    const pairs = tasks.flatMap((task) => {
+      const own = find(task, id);
+      const base = find(task, data.reference);
+      return own && base ? [{ own, base }] : [];
+    });
+    if (pairs.length !== tasks.length) return [];
     const ratio = (field: 'energyJoules' | 'seconds' | 'peakMemoryMiB') =>
-      geometricMean(pairs.map(([own, base]) => own![field] / base![field]));
+      geometricMean(pairs.map(({ own, base }) => own[field] / base[field]));
     const energy = ratio('energyJoules');
     const time = ratio('seconds');
     const memory = ratio('peakMemoryMiB');

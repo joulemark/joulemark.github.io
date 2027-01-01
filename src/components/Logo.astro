@@ -12,22 +12,27 @@ import onLight from '../assets/logo/lockup-horizontal-on-light.svg';
     height: 2.5rem;
     width: auto;
   }
+
   .on-light,
   :global(:root[data-theme='light']) .on-dark {
     display: none;
   }
+
   :global(:root[data-theme='light']) .on-light {
     display: block;
   }
+
   @media (prefers-color-scheme: light) {
     :global(:root:not([data-theme])) .on-dark {
       display: none;
     }
+
     :global(:root:not([data-theme])) .on-light {
       display: block;
     }
   }
-  @media (max-width: 40rem) {
+
+  @media (width <= 40rem) {
     img {
       height: 1.75rem;
     }

@@ -4,7 +4,7 @@ import { localePath } from '../lib/i18n-core.ts';
 
 interface Props {
   locale: string;
-  page: string;
+  page?: string | undefined;
 }
 const { locale, page } = Astro.props;
 const t = translator(locale);
@@ -29,6 +29,7 @@ const items: { page: string; label: MessageKey }[] = [
     min-height: 2.75rem;
     text-decoration: none;
   }
+
   a[aria-current='page'] {
     font-weight: 700;
     text-decoration: underline;

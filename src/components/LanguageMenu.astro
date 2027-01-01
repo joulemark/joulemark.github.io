@@ -6,13 +6,13 @@ import Icon from './Icon.astro';
 
 interface Props {
   locale: string;
-  page: string;
+  page?: string | undefined;
 }
 const { locale, page } = Astro.props;
 const t = translator(locale);
 ---
 
-<Disclosure label={`${t('language.label')}: ${nativeName(locale)}`}>
+<Disclosure label={`${locale.toUpperCase()}, ${t('language.label')}: ${nativeName(locale)}`}>
   <Fragment slot="summary">
     <Icon name="globe" /> {locale.toUpperCase()}
   </Fragment>

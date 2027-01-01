@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { factors, parseDataset, type Dataset } from '../src/lib/factors.ts';
+import { factors, parseDataset, type Dataset } from '../../src/lib/factors.ts';
 
+const row = (data: Dataset, category: 'original' | 'practice', id: string) => {
+  const found = factors(data, category).find((entry) => entry.id === id);
+  assert.ok(found, id);
+  return found;
+};
 const result = (task: string, language: string, value: number) => ({
   task,
   language,
@@ -27,10 +32,10 @@ const data: Dataset = {
 };
 
 test('uses the geometric mean of the ratios to the reference', () => {
-  const x = factors(data, 'original').find((row) => row.id === 'x');
-  assert.ok(Math.abs(x!.energy - 4) < 1e-9);
-  assert.ok(Math.abs(x!.overall - 4) < 1e-9);
-  assert.equal(x!.co2, x!.energy);
+  const x = row(data, 'original', 'x');
+  assert.ok(Math.abs(x.energy - 4) < 1e-9);
+  assert.ok(Math.abs(x.overall - 4) < 1e-9);
+  assert.equal(x.co2, x.energy);
 });
 
 test('lists only languages with every task of the category', () => {
@@ -41,7 +46,7 @@ test('lists only languages with every task of the category', () => {
 });
 
 test('never mixes categories, and an empty category has no rows', () => {
-  assert.ok(Math.abs(factors(data, 'practice')[1]!.energy - 100) < 1e-9);
+  assert.ok(Math.abs(row(data, 'practice', 'x').energy - 100) < 1e-9);
   assert.deepEqual(factors(data, 'core'), []);
 });
 

@@ -31,6 +31,7 @@ const max = Math.max(...items.map((item) => item.value));
   .bars {
     container-type: inline-size;
   }
+
   ul {
     display: flex;
     flex-direction: column;
@@ -40,6 +41,7 @@ const max = Math.max(...items.map((item) => item.value));
     list-style: none;
     font-size: 0.9375rem;
   }
+
   li {
     display: grid;
     grid-template-columns: 8rem minmax(0, 1fr) 6rem;
@@ -47,22 +49,27 @@ const max = Math.max(...items.map((item) => item.value));
     align-items: center;
     color: var(--text);
   }
+
   line {
     stroke: var(--bar);
     stroke-width: 16;
     stroke-dasharray: 7 3;
   }
+
   .highlight line {
     stroke: var(--signal);
   }
+
   .value {
     text-align: right;
   }
+
   @container (max-width: 32rem) {
     li {
       grid-template-columns: 1fr auto;
       gap: 0.25rem 1rem;
     }
+
     svg {
       grid-column: 1 / -1;
       order: 3;

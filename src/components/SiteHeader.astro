@@ -10,7 +10,7 @@ import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   locale: string;
-  page: string;
+  page?: string | undefined;
 }
 const { locale, page } = Astro.props;
 const t = translator(locale);
@@ -42,30 +42,37 @@ const t = translator(locale);
     gap: 2rem;
     padding-block: 1rem;
   }
+
   .wide {
     display: flex;
     flex-wrap: wrap;
     gap: 1.5rem;
   }
+
   .tools {
     display: flex;
     gap: 0.5rem;
     margin-left: auto;
   }
+
   .tools :global(.narrow) {
     display: none;
   }
+
   .tools nav {
     display: flex;
     flex-direction: column;
   }
-  @media (max-width: 40rem) {
+
+  @media (width <= 40rem) {
     header {
       gap: 0.5rem;
     }
+
     .wide {
       display: none;
     }
+
     .tools :global(.narrow) {
       display: block;
     }

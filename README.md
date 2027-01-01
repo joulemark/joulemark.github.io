@@ -18,9 +18,10 @@ Website that presents the Joulemark results.
 
 ## Usage
 
-Requires Node (version in `.node-version`) and `just`.
+Requires Node (version in `.node-version`), pnpm (version in `package.json`), and `just`.
 
-- `just install` installs the pinned dependencies.
+- `just install` installs the pinned dependencies and the test browsers.
+- `just test` runs unit, integration, and end-to-end tests.
 - `just dev` starts the development server.
 - `just ci` checks, tests, and builds the site.
 

@@ -4,12 +4,14 @@
   font-display: swap;
   src: url('../assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-weight: 500;
   font-display: swap;
   src: url('../assets/fonts/JetBrainsMono-Medium.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-weight: 700;
@@ -22,6 +24,7 @@
 *::after {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   background: var(--background);
@@ -29,40 +32,49 @@ body {
   font-family: 'JetBrains Mono', monospace;
   line-height: 1.5;
 }
+
 h1,
 h2 {
   color: var(--text);
   margin: 0;
 }
+
 h1 {
   font-size: clamp(2.125rem, 5vw, 3.25rem);
   letter-spacing: -0.04em;
   line-height: 1.15;
 }
+
 h2 {
   font-size: 1.25rem;
   letter-spacing: -0.02em;
 }
+
 p {
   margin: 0;
 }
+
 a {
   color: var(--text);
   text-underline-offset: 4px;
 }
+
 a:hover {
   color: var(--signal);
 }
+
 :focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
+
 .container {
   width: 100%;
   max-width: 71rem;
   margin-inline: auto;
   padding-inline: 1.5rem;
 }
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -71,7 +83,8 @@ a:hover {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (max-width: 40rem) {
+
+@media (width <= 40rem) {
   .container {
     padding-inline: 1rem;
   }

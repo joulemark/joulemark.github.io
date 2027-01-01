@@ -4,6 +4,7 @@ interface Props {
 }
 ---
 
+<!-- Keyboard users must be able to scroll this region. -->
 <pre tabindex="0"><code>{Astro.props.code}</code></pre>
 
 <style>
@@ -16,6 +17,7 @@ interface Props {
     color: var(--text);
     font-size: 0.9375rem;
   }
+
   code {
     font-family: inherit;
   }

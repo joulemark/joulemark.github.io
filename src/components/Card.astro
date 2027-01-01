@@ -24,11 +24,13 @@ const { title, scope } = Astro.props;
     background: var(--surface);
     border: 1px solid var(--line);
   }
+
   .scope {
     color: var(--text-secondary);
     font-size: 0.9375rem;
   }
-  @media (max-width: 40rem) {
+
+  @media (width <= 40rem) {
     section {
       padding: 1rem;
     }
