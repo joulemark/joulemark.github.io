@@ -3,8 +3,6 @@
   <img src="https://raw.githubusercontent.com/joulemark/.github/main/assets/logo/lockup-horizontal-on-light.svg" alt="Joulemark" width="280">
 </picture>
 
-# joulemark.github.io
-
 Website that presents the Joulemark results.
 
 ## Contains
