@@ -1,0 +1,71 @@
+---
+// Segmented bars from zero. The length is continuous; segments are only the scale.
+interface Item {
+  name: string;
+  value: number;
+  label: string;
+  highlight?: boolean;
+}
+interface Props {
+  items: Item[];
+}
+const { items } = Astro.props;
+const max = Math.max(...items.map((item) => item.value));
+---
+
+<div class="bars">
+  <ul>
+    {items.map((item) => (
+      <li class={item.highlight ? 'highlight' : undefined}>
+        <span class="name">{item.name}</span>
+        <svg aria-hidden="true" width="100%" height="16">
+          <line x1="0" y1="8" x2={`${((item.value / max) * 100).toFixed(2)}%`} y2="8" />
+        </svg>
+        <span class="value">{item.label}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .bars {
+    container-type: inline-size;
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) 6rem;
+    gap: 1rem;
+    align-items: center;
+    color: var(--text);
+  }
+  line {
+    stroke: var(--bar);
+    stroke-width: 16;
+    stroke-dasharray: 7 3;
+  }
+  .highlight line {
+    stroke: var(--signal);
+  }
+  .value {
+    text-align: right;
+  }
+  @container (max-width: 32rem) {
+    li {
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 1rem;
+    }
+    svg {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+  }
+</style>

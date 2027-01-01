@@ -1,0 +1,11 @@
+<div>
+  <slot />
+</div>
+
+<style>
+  div {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  }
+</style>

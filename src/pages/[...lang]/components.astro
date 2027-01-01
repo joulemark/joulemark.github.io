@@ -1,0 +1,84 @@
+---
+import ActionLink from '../../components/ActionLink.astro';
+import BarList from '../../components/BarList.astro';
+import Card from '../../components/Card.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import DataTable from '../../components/DataTable.astro';
+import Notice from '../../components/Notice.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import Tabs from '../../components/Tabs.astro';
+import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localePath } from '../../lib/i18n-core.ts';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+---
+
+<BaseLayout locale={locale} title={t('components.title')} page="components/" noindex>
+  <Notice>{t('notice.sample')}</Notice>
+  <PageIntro title={t('components.title')} lead={t('components.lead')} />
+  <CardGrid>
+    <Card title="ActionLink">
+      <ActionLink href={localePath(locale)} primary>
+        Primary
+      </ActionLink>
+      <ActionLink href={localePath(locale)}>Text link</ActionLink>
+    </Card>
+    <Card title="StatusLabel">
+      <div class="labels">
+        <StatusLabel status="preliminary" />
+        <StatusLabel status="pending" />
+        <StatusLabel status="outdated" />
+        <StatusLabel status="unsupported" />
+        <StatusLabel status="historic" />
+      </div>
+    </Card>
+    <Card title="BarList" scope="lower is better">
+      <BarList
+        items={[
+          { name: 'Language A', value: 1, label: '1.00 ×', highlight: true },
+          { name: 'Language B', value: 2.1, label: '2.10 ×' },
+        ]}
+      />
+    </Card>
+    <Card title="CodeBlock">
+      <CodeBlock code="just run n-body <variant> L" />
+    </Card>
+    <Card title="DataTable">
+      <DataTable
+        caption="Example"
+        columns={['Language', 'Energy', 'Time']}
+        rows={[
+          ['Language A', '12.4 J', '0.82 s'],
+          ['Language B', '19.8 J', '1.24 s'],
+        ]}
+      />
+    </Card>
+    <Card title="Tabs">
+      <Tabs
+        name="demo"
+        label="View"
+        items={[
+          { id: 'one', label: 'One' },
+          { id: 'two', label: 'Two' },
+        ]}
+      >
+        <p slot="one">First panel</p>
+        <p slot="two">Second panel</p>
+      </Tabs>
+    </Card>
+  </CardGrid>
+</BaseLayout>
+
+<style>
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

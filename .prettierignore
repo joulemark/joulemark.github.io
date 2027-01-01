@@ -1,0 +1,7 @@
+dist/
+.astro/
+package-lock.json
+src/styles/tokens.json
+LICENSE
+src/assets/
+public/favicon.svg

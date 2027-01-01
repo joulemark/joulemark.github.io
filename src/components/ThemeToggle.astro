@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<!-- Hidden until theme.js runs; without JavaScript the system theme applies. -->
+<button type="button" data-theme-toggle hidden aria-label={label} title={label}>
+  <Icon name="sun" class="sun" />
+  <Icon name="moon" class="moon" />
+</button>
+
+<style>
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  button[hidden] {
+    display: none;
+  }
+  button :global(.moon),
+  :global(:root[data-theme='light']) button :global(.sun) {
+    display: none;
+  }
+  :global(:root[data-theme='light']) button :global(.moon) {
+    display: block;
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) button :global(.sun) {
+      display: none;
+    }
+    :global(:root:not([data-theme])) button :global(.moon) {
+      display: block;
+    }
+  }
+</style>

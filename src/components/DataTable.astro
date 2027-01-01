@@ -1,0 +1,63 @@
+---
+// The first column names the row. Other columns are right-aligned.
+interface Props {
+  caption: string;
+  columns: string[];
+  rows: string[][];
+}
+const { caption, columns, rows } = Astro.props;
+---
+
+<div class="scroll" role="region" aria-label={caption} tabindex="0">
+  <table>
+    <caption class="visually-hidden">{caption}</caption>
+    <thead>
+      <tr>
+        {columns.map((column) => (
+          <th scope="col">{column}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(([head, ...cells]) => (
+        <tr>
+          <th scope="row">{head}</th>
+          {cells.map((cell) => (
+            <td>{cell}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    text-align: right;
+    white-space: nowrap;
+  }
+  th:first-child {
+    text-align: left;
+    font-weight: 400;
+  }
+  thead th {
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+  tbody tr:hover > * {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+</style>

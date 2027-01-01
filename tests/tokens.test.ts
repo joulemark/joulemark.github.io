@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const tokens = JSON.parse(readFileSync('src/styles/tokens.json', 'utf8'));
+const css = readFileSync('src/styles/tokens.css', 'utf8').toLowerCase();
+const property = (name: string) => `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+
+test('tokens.css carries every brand color of both themes', () => {
+  const blocks = css.split('{').map((part) => part.split('}')[0]!);
+  for (const [theme, colors] of Object.entries<Record<string, string>>(tokens.color)) {
+    const own = blocks.filter((block) => block.includes(`color-scheme: ${theme};`));
+    assert.ok(own.length > 0, theme);
+    for (const block of own)
+      for (const [name, value] of Object.entries(colors))
+        assert.ok(block.includes(`${property(name)}: ${value.toLowerCase()};`), `${theme} ${name}`);
+  }
+});

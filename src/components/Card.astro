@@ -1,0 +1,36 @@
+---
+interface Props {
+  title: string;
+  scope?: string;
+}
+const { title, scope } = Astro.props;
+---
+
+<section>
+  <div>
+    <h2>{title}</h2>
+    {scope && <p class="scope">{scope}</p>}
+  </div>
+  <slot />
+</section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .scope {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 40rem) {
+    section {
+      padding: 1rem;
+    }
+  }
+</style>
