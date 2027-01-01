@@ -4,6 +4,7 @@ import { beforeAll, test } from 'vitest';
 import ActionLink from '../../src/components/ActionLink.astro';
 import BarList from '../../src/components/BarList.astro';
 import Card from '../../src/components/Card.astro';
+import DataTable from '../../src/components/DataTable.astro';
 import FactorComparison from '../../src/components/FactorComparison.astro';
 import LanguageMenu from '../../src/components/LanguageMenu.astro';
 import NavLinks from '../../src/components/NavLinks.astro';
@@ -23,6 +24,7 @@ import * as License from '../../src/pages/[...lang]/license.astro';
 import * as Method from '../../src/pages/[...lang]/method.astro';
 import * as Support from '../../src/pages/[...lang]/support.astro';
 import * as Home from '../../src/pages/[...lang]/index.astro';
+import * as Results from '../../src/pages/[...lang]/results.astro';
 import type { Dataset } from '../../src/lib/factors.ts';
 
 let container: AstroContainer;
@@ -155,4 +157,34 @@ test('the content pages render in every locale', async () => {
   assert.match(contribute, /100\s%/);
   assert.match(await render(License.default, { locale: 'en' }), /CC BY 4\.0/);
   assert.match(await render(Method.default, { locale: 'en' }), /GCC/);
+});
+
+test('DataTable shows status cells and row attributes', async () => {
+  const html = await render(DataTable, {
+    caption: 'C',
+    columns: ['A', 'B'],
+    rows: [
+      ['x', { status: 'pending', label: 'ausstehend' }],
+      ['y', 'plain'],
+    ],
+    rowData: [{ 'data-language': 'x' }],
+  });
+  assert.match(html, /data-language="x"/);
+  assert.match(html, /class="open[^>]*>ausstehend</);
+  assert.match(html, />plain</);
+});
+
+test('the results page lists every result with labels and hidden filters', async () => {
+  assert.equal(Results.getStaticPaths().length, 2);
+  for (const [locale, energy, status] of [
+    ['en', '12.4', 'preliminary'],
+    ['de', '12,4', 'vorläufig'],
+  ]) {
+    const html = await render(Results.default, { locale });
+    assert.equal(html.match(/<tr[^>]*data-language=/g)?.length, 8);
+    assert.match(html, /<form data-filters[^>]*hidden/);
+    assert.match(html, new RegExp(`>${energy}<`));
+    assert.match(html, new RegExp(`>${status}<`));
+    assert.match(html, /–/);
+  }
 });

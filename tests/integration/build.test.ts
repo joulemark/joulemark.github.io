@@ -64,6 +64,14 @@ for (const { file, html } of pages) {
   });
 }
 
+test('results are labeled as invented and show translated status labels', () => {
+  const page = (file: string) => pages.find((entry) => entry.file === file)?.html ?? '';
+  assert.match(page('results/index.html'), /Illustrative data\. Not measured\./);
+  assert.match(page('results/index.html'), />preliminary</);
+  assert.match(page('de/results/index.html'), />vorläufig</);
+  assert.match(page('de/results/index.html'), />12,4</);
+});
+
 test('numbers follow the locale', () => {
   const page = (file: string) => pages.find((entry) => entry.file === file)?.html ?? '';
   assert.match(page('index.html'), />1\.00</);
