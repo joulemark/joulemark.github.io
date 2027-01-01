@@ -1,0 +1,64 @@
+---
+import type { PageId } from '../lib/pages.ts';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { translator } from '../i18n/index.ts';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+  locale: string;
+  title: string;
+  /** Path below the locale root, for example "" or "components/". Omit for pages without one. */
+  page?: PageId | undefined;
+  noindex?: boolean;
+}
+const { locale, title, page, noindex = false } = Astro.props;
+const t = translator(locale);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="description" content={t('meta.description')} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{title} · Joulemark</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">
+      {t('nav.skip')}
+    </a>
+    <SiteHeader locale={locale} page={page} />
+    <main id="content" class="container">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+  </body>
+</html>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    padding-block: 2rem 4.5rem;
+  }
+
+  .skip {
+    position: absolute;
+    left: -999px;
+  }
+
+  .skip:focus {
+    left: 1rem;
+    top: 0.5rem;
+    z-index: 2;
+    background: var(--surface);
+    padding: 0.5rem;
+  }
+</style>

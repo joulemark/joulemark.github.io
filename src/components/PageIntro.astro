@@ -1,0 +1,25 @@
+---
+interface Props {
+  title: string;
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+---
+
+<section>
+  <h1>{title}</h1>
+  {lead && <p>{lead}</p>}
+  <slot />
+</section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  p {
+    max-width: 45rem;
+  }
+</style>

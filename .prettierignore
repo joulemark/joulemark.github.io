@@ -1,0 +1,9 @@
+dist/
+.astro/
+pnpm-lock.yaml
+src/styles/tokens.json
+LICENSE
+src/assets/
+public/favicon.svg
+test-results/
+playwright-report/

@@ -1,0 +1,24 @@
+---
+interface Props {
+  code: string;
+}
+---
+
+<!-- Keyboard users must be able to scroll this region. -->
+<pre tabindex="0"><code>{Astro.props.code}</code></pre>
+
+<style>
+  pre {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    background: var(--background);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-size: 0.9375rem;
+  }
+
+  code {
+    font-family: inherit;
+  }
+</style>

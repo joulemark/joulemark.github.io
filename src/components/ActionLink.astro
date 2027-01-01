@@ -1,0 +1,33 @@
+---
+interface Props {
+  href: string;
+  primary?: boolean;
+}
+const { href, primary = false } = Astro.props;
+---
+
+<a href={href} class:list={{ primary }}>
+  <span>
+    <slot />
+  </span>
+</a>
+
+<style>
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .primary {
+    text-decoration: none;
+  }
+
+  .primary span {
+    padding: 0.25rem 0.75rem;
+    background: var(--signal-fill);
+    color: var(--on-signal-fill);
+    font-weight: 500;
+  }
+</style>

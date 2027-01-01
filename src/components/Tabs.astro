@@ -1,0 +1,84 @@
+---
+// Switches between panels with radio buttons, without JavaScript.
+// Provide one named slot per item id. Supports up to six items and can be nested.
+interface Props {
+  name: string;
+  label: string;
+  items: { id: string; label: string }[];
+}
+const { name, label, items } = Astro.props;
+if (items.length > 6) throw new Error('Tabs supports at most six items');
+---
+
+<div class="tabs" role="group" aria-label={label}>
+  <span class="group">{label}</span>
+  {items.map((item, index) => (
+    <>
+      <input type="radio" name={name} id={`${name}-${item.id}`} checked={index === 0} />
+      <label for={`${name}-${item.id}`}>{item.label}</label>
+    </>
+  ))}
+  <div class="panels">
+    {items.map((item) => (
+      <div class="panel">
+        <slot name={item.id} />
+      </div>
+    ))}
+  </div>
+</div>
+
+<style is:global>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .tabs > .group {
+    min-width: 5rem;
+    color: var(--text-secondary);
+  }
+
+  .tabs > input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .tabs > label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-bottom: 2px solid transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .tabs > input:checked + label {
+    border-bottom-color: var(--signal);
+  }
+
+  .tabs > input:focus-visible + label {
+    outline: 2px solid var(--signal);
+  }
+
+  .tabs > .panels {
+    flex-basis: 100%;
+    min-width: 0;
+    padding-top: 1rem;
+  }
+
+  .tabs > .panels > .panel {
+    display: none;
+  }
+
+  .tabs > input:nth-of-type(1):checked ~ .panels > .panel:nth-child(1),
+  .tabs > input:nth-of-type(2):checked ~ .panels > .panel:nth-child(2),
+  .tabs > input:nth-of-type(3):checked ~ .panels > .panel:nth-child(3),
+  .tabs > input:nth-of-type(4):checked ~ .panels > .panel:nth-child(4),
+  .tabs > input:nth-of-type(5):checked ~ .panels > .panel:nth-child(5),
+  .tabs > input:nth-of-type(6):checked ~ .panels > .panel:nth-child(6) {
+    display: block;
+  }
+</style>

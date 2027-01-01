@@ -1,0 +1,40 @@
+---
+import onDark from '../assets/logo/lockup-horizontal-on-dark.svg';
+import onLight from '../assets/logo/lockup-horizontal-on-light.svg';
+---
+
+<img class="on-dark" src={onDark.src} alt="Joulemark" height="40" />
+<img class="on-light" src={onLight.src} alt="Joulemark" height="40" />
+
+<style>
+  img {
+    display: block;
+    height: 2.5rem;
+    width: auto;
+  }
+
+  .on-light,
+  :global(:root[data-theme='light']) .on-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .on-light {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .on-dark {
+      display: none;
+    }
+
+    :global(:root:not([data-theme])) .on-light {
+      display: block;
+    }
+  }
+
+  @media (width <= 40rem) {
+    img {
+      height: 1.75rem;
+    }
+  }
+</style>

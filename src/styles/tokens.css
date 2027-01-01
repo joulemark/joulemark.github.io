@@ -1,0 +1,51 @@
+/* Values from brand tokens.json (version 0.1.0). tests/tokens.test.ts keeps them in step. */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --background: #101722;
+  --surface: #080d15;
+  --text: #dce6f2;
+  --text-body: #b4c2d3;
+  --text-secondary: #93a4b8;
+  --border: #6c7e94;
+  --line: #263346;
+  --bar: #7f93ab;
+  --signal: #ffc247;
+  --signal-fill: #ffc247;
+  --on-signal-fill: #101722;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --background: #f4f6f9;
+  --surface: #ffffff;
+  --text: #101722;
+  --text-body: #34425a;
+  --text-secondary: #526278;
+  --border: #6c7e94;
+  --line: #d3dbe5;
+  --bar: #6c7e94;
+  --signal: #8f5a00;
+  --signal-fill: #ffc247;
+  --on-signal-fill: #101722;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+
+    --background: #f4f6f9;
+    --surface: #ffffff;
+    --text: #101722;
+    --text-body: #34425a;
+    --text-secondary: #526278;
+    --border: #6c7e94;
+    --line: #d3dbe5;
+    --bar: #6c7e94;
+    --signal: #8f5a00;
+    --signal-fill: #ffc247;
+    --on-signal-fill: #101722;
+  }
+}

@@ -1,0 +1,28 @@
+---
+import type { PageId } from '../lib/pages.ts';
+import { locales, nativeName, translator } from '../i18n/index.ts';
+import { localePath } from '../lib/i18n-core.ts';
+import Disclosure from './Disclosure.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: string;
+  page?: PageId | undefined;
+}
+const { locale, page } = Astro.props;
+const t = translator(locale);
+---
+
+<Disclosure label={`${locale.toUpperCase()}, ${t('language.label')}: ${nativeName(locale)}`}>
+  <Fragment slot="summary">
+    <Icon name="globe" /> {locale.toUpperCase()}
+  </Fragment>
+  {locales.map((code) => (
+    <a href={localePath(code, page)} lang={code} aria-current={code === locale ? 'true' : null}>
+      {nativeName(code)}
+    </a>
+  ))}
+  <a href="https://github.com/joulemark/joulemark.github.io/tree/main/src/i18n">
+    {t('language.translate')}
+  </a>
+</Disclosure>

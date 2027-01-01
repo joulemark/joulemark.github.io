@@ -1,0 +1,81 @@
+---
+import type { PageId } from '../lib/pages.ts';
+import { translator } from '../i18n/index.ts';
+import { localePath } from '../lib/i18n-core.ts';
+import Disclosure from './Disclosure.astro';
+import Icon from './Icon.astro';
+import LanguageMenu from './LanguageMenu.astro';
+import Logo from './Logo.astro';
+import NavLinks from './NavLinks.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  locale: string;
+  page?: PageId | undefined;
+}
+const { locale, page } = Astro.props;
+const t = translator(locale);
+---
+
+<header class="container">
+  <a href={localePath(locale)}>
+    <Logo />
+  </a>
+  <nav class="wide">
+    <NavLinks locale={locale} page={page} />
+  </nav>
+  <div class="tools">
+    <LanguageMenu locale={locale} page={page} />
+    <ThemeToggle label={t('theme.toggle')} />
+    <Disclosure label={t('nav.menu')} class="narrow">
+      <Icon name="menu" slot="summary" />
+      <nav>
+        <NavLinks locale={locale} page={page} />
+      </nav>
+    </Disclosure>
+  </div>
+</header>
+
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 1rem;
+  }
+
+  .wide {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .tools {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .tools :global(.narrow) {
+    display: none;
+  }
+
+  .tools nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (width <= 40rem) {
+    header {
+      gap: 0.5rem;
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .tools :global(.narrow) {
+      display: block;
+    }
+  }
+</style>

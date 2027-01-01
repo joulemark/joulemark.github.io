@@ -1,0 +1,39 @@
+---
+import type { PageId } from '../lib/pages.ts';
+import { translator, type MessageKey } from '../i18n/index.ts';
+import { localePath } from '../lib/i18n-core.ts';
+
+interface Props {
+  locale: string;
+  page?: PageId | undefined;
+}
+const { locale, page } = Astro.props;
+const t = translator(locale);
+
+// Add a page here once it exists.
+const items: { page: PageId; label: MessageKey }[] = [
+  { page: '', label: 'nav.home' },
+  { page: 'components/', label: 'nav.components' },
+];
+---
+
+{items.map((item) => (
+  <a href={localePath(locale, item.page)} aria-current={item.page === page ? 'page' : null}>
+    {t(item.label)}
+  </a>
+))}
+
+<style>
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  a[aria-current='page'] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+</style>

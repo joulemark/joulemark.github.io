@@ -1,0 +1,101 @@
+{
+  "illustrative": true,
+  "reference": "c-gcc",
+  "languages": {
+    "c-gcc": "C (GCC)",
+    "c-clang": "C (Clang)",
+    "language-a": "Language A",
+    "language-b": "Language B"
+  },
+  "tasks": {
+    "n-body": "original",
+    "binary-trees": "original",
+    "json-transform": "practice"
+  },
+  "results": [
+    {
+      "task": "n-body",
+      "language": "c-gcc",
+      "energyJoules": 12.0,
+      "seconds": 0.8,
+      "peakMemoryMiB": 4
+    },
+    {
+      "task": "n-body",
+      "language": "c-clang",
+      "energyJoules": 12.36,
+      "seconds": 0.816,
+      "peakMemoryMiB": 3.92
+    },
+    {
+      "task": "n-body",
+      "language": "language-a",
+      "energyJoules": 18.6,
+      "seconds": 1.12,
+      "peakMemoryMiB": 7.6
+    },
+    {
+      "task": "n-body",
+      "language": "language-b",
+      "energyJoules": 25.2,
+      "seconds": 1.56,
+      "peakMemoryMiB": 13.6
+    },
+    {
+      "task": "binary-trees",
+      "language": "c-gcc",
+      "energyJoules": 40.0,
+      "seconds": 2.5,
+      "peakMemoryMiB": 130
+    },
+    {
+      "task": "binary-trees",
+      "language": "c-clang",
+      "energyJoules": 41.2,
+      "seconds": 2.55,
+      "peakMemoryMiB": 127.4
+    },
+    {
+      "task": "binary-trees",
+      "language": "language-a",
+      "energyJoules": 62.0,
+      "seconds": 3.5,
+      "peakMemoryMiB": 247.0
+    },
+    {
+      "task": "binary-trees",
+      "language": "language-b",
+      "energyJoules": 84.0,
+      "seconds": 4.875,
+      "peakMemoryMiB": 442.0
+    },
+    {
+      "task": "json-transform",
+      "language": "c-gcc",
+      "energyJoules": 9.0,
+      "seconds": 0.6,
+      "peakMemoryMiB": 90
+    },
+    {
+      "task": "json-transform",
+      "language": "c-clang",
+      "energyJoules": 9.27,
+      "seconds": 0.612,
+      "peakMemoryMiB": 88.2
+    },
+    {
+      "task": "json-transform",
+      "language": "language-a",
+      "energyJoules": 13.95,
+      "seconds": 0.84,
+      "peakMemoryMiB": 171.0
+    },
+    {
+      "task": "json-transform",
+      "language": "language-b",
+      "energyJoules": 18.9,
+      "seconds": 1.17,
+      "peakMemoryMiB": 306.0
+    }
+  ]
+}

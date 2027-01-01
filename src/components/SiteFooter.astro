@@ -1,0 +1,24 @@
+---
+import { translator } from '../i18n/index.ts';
+import GitHubLink from './GitHubLink.astro';
+
+interface Props {
+  locale: string;
+}
+const t = translator(Astro.props.locale);
+---
+
+<footer class="container">
+  <GitHubLink label={t('footer.github')} />
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+  }
+</style>

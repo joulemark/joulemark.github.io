@@ -1,0 +1,21 @@
+---
+// GitHub Pages serves one 404 page for all languages.
+import ActionLink from '../components/ActionLink.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { translator } from '../i18n/index.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const t = translator('en');
+const code = `if (page == NULL) {
+    return 404; /* should have used a borrow checker */
+}`;
+---
+
+<BaseLayout locale="en" title="404" noindex>
+  <PageIntro title={t('notFound.title')} lead={t('notFound.lead')} />
+  <CodeBlock code={code} />
+  <div>
+    <ActionLink href="/">{t('notFound.back')}</ActionLink>
+  </div>
+</BaseLayout>

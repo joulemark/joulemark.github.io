@@ -7,19 +7,32 @@ Website that presents the Joulemark results.
 
 ## Contains
 
-- This description and the license
+- Astro site scaffold with reusable components in `src/components/`
+- One JSON file per language in `src/i18n/`
+- Invented sample data in `src/data/sample.json`, marked as illustrative
 
 ## Does not contain
 
 - Results data: [`results`](https://github.com/joulemark/results)
-- Numbers maintained by hand
+- Measured numbers maintained by hand
+
+## Usage
+
+Requires Node (version in `.node-version`), pnpm (version in `package.json`), and `just`.
+
+- `just install` installs the pinned dependencies and the test browsers.
+- `just test` runs unit, integration, and end-to-end tests.
+- `just dev` starts the development server.
+- `just ci` checks, tests, and builds the site.
 
 ## Status
 
-The website is not built yet. There are no published results.
+The start page, a component overview, and a 404 page exist, with invented data. Nothing is deployed and there are no published results.
 
 ## License
 
 MIT, see [LICENSE](https://github.com/joulemark/joulemark.github.io/blob/main/LICENSE).
+
+JetBrains Mono is licensed under [SIL OFL 1.1](src/assets/fonts/JetBrainsMono-OFL.txt).
 
 The Joulemark name and logo are all rights reserved, see [NOTICE](https://github.com/joulemark/.github/blob/main/NOTICE.md).
