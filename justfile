@@ -11,14 +11,18 @@ lint:
     pnpm run check
     pnpm run lint
 
-# Run unit, integration, and end-to-end tests
-test: test-unit build test-integration test-e2e
+# Run all tests; unit, integration, and end-to-end each need 90 % coverage
+test: test-language test-unit build test-integration test-e2e
 
-# Test the logic and the language files
+# Check the translation files
+test-language:
+    pnpm run test:language
+
+# Test the TypeScript logic
 test-unit:
     pnpm run test:unit
 
-# Test the built pages (needs `just build`)
+# Test components, pages, and the built site (needs `just build`)
 test-integration:
     pnpm run test:integration
 

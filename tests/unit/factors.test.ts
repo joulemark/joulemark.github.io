@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { factors, parseDataset, type Dataset } from '../../src/lib/factors.ts';
 
 const row = (data: Dataset, category: 'original' | 'practice', id: string) => {
@@ -62,4 +62,20 @@ test('rejects invalid data', () => {
 test('accepts the sample data and it is marked as illustrative', () => {
   const sample = JSON.parse(readFileSync('src/data/sample.json', 'utf8'));
   assert.equal(parseDataset(sample).illustrative, true);
+});
+
+test('names what is wrong with a dataset', () => {
+  const cases: [unknown, RegExp][] = [
+    [null, /object/],
+    [[], /object/],
+    [{ ...data, illustrative: 'yes' }, /illustrative/],
+    [{ ...data, languages: { c: 1 } }, /languages/],
+    [{ ...data, reference: 1 }, /reference/],
+    [{ ...data, tasks: { one: 'other' } }, /tasks/],
+    [{ ...data, results: {} }, /list/],
+    [{ ...data, results: [null] }, /object/],
+    [{ ...data, results: [result('nope', 'c', 1)] }, /Unknown task/],
+    [{ ...data, results: [result('one', 'c', Number.NaN)] }, /positive/],
+  ];
+  for (const [input, message] of cases) assert.throws(() => parseDataset(input), message);
 });

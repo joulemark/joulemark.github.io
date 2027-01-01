@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { beforeAll, test } from 'vitest';
+import ActionLink from '../../src/components/ActionLink.astro';
+import BarList from '../../src/components/BarList.astro';
+import Card from '../../src/components/Card.astro';
+import FactorComparison from '../../src/components/FactorComparison.astro';
+import LanguageMenu from '../../src/components/LanguageMenu.astro';
+import NavLinks from '../../src/components/NavLinks.astro';
+import PageIntro from '../../src/components/PageIntro.astro';
+import StatusLabel from '../../src/components/StatusLabel.astro';
+import Tabs from '../../src/components/Tabs.astro';
+import BaseLayout from '../../src/layouts/BaseLayout.astro';
+import NotFound from '../../src/pages/404.astro';
+import * as Components from '../../src/pages/[...lang]/components.astro';
+import * as Home from '../../src/pages/[...lang]/index.astro';
+import type { Dataset } from '../../src/lib/factors.ts';
+
+let container: AstroContainer;
+beforeAll(async () => {
+  container = await AstroContainer.create();
+});
+
+type Component = Parameters<AstroContainer['renderToString']>[0];
+const render = (
+  component: Component,
+  props: Record<string, unknown>,
+  slots: Record<string, string> = {},
+) => container.renderToString(component, { props, slots });
+
+test('ActionLink is a link, primary or not', async () => {
+  assert.match(await render(ActionLink, { href: '/', primary: true }), /class="primary/);
+  assert.doesNotMatch(await render(ActionLink, { href: '/' }), /class="primary/);
+});
+
+test('Card and PageIntro show the optional line only when given', async () => {
+  assert.match(await render(Card, { title: 'T', scope: 'S' }), />S</);
+  assert.doesNotMatch(await render(Card, { title: 'T' }), /class="scope"/);
+  assert.match(await render(PageIntro, { title: 'T', lead: 'L' }), />L</);
+  assert.doesNotMatch(await render(PageIntro, { title: 'T' }), /<p/);
+});
+
+test('StatusLabel marks open states', async () => {
+  for (const status of ['preliminary', 'pending'])
+    assert.match(await render(StatusLabel, { status }), /class="open/);
+  assert.doesNotMatch(await render(StatusLabel, { status: 'historic' }), /class="open/);
+});
+
+test('BarList scales to the largest value and highlights', async () => {
+  const html = await render(BarList, {
+    items: [
+      { name: 'A', value: 1, label: '1', highlight: true },
+      { name: 'B', value: 4, label: '4' },
+    ],
+  });
+  assert.match(html, /x2="25\.00%"/);
+  assert.match(html, /x2="100\.00%"/);
+  assert.equal(html.match(/class="highlight/g)?.length, 1);
+});
+
+test('Tabs checks the first item and rejects more than six', async () => {
+  const items = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({ id: `${i}`, label: `${i}` }));
+  const html = await render(Tabs, { name: 'n', label: 'L', items: items(2) }, { '0': 'first' });
+  assert.equal(html.match(/\schecked/g)?.length, 1);
+  assert.match(html, /first/);
+  await assert.rejects(render(Tabs, { name: 'n', label: 'L', items: items(7) }), /six/);
+});
+
+test('NavLinks and LanguageMenu mark the current page and keep it', async () => {
+  const nav = await render(NavLinks, { locale: 'de', page: 'components/' });
+  assert.match(nav, /href="\/de\/components\/" aria-current="page"/);
+  const menu = await render(LanguageMenu, { locale: 'de', page: 'components/' });
+  assert.match(menu, /href="\/components\/"/);
+  assert.match(menu, /aria-label="DE, Sprache: Deutsch"/);
+  assert.match(await render(LanguageMenu, { locale: 'en' }), /href="\/de\/"/);
+});
+
+test('BaseLayout sets language, title, and indexing', async () => {
+  const hidden = await render(BaseLayout, { locale: 'de', title: 'T', noindex: true });
+  assert.match(hidden, /<html lang="de"/);
+  assert.match(hidden, /content="noindex"/);
+  assert.match(await render(BaseLayout, { locale: 'en', title: 'T' }), /<html lang="en"/);
+});
+
+test('FactorComparison shows an empty state without results', async () => {
+  const data: Dataset = {
+    illustrative: true,
+    reference: 'c',
+    languages: { c: 'C' },
+    tasks: { one: 'original' },
+    results: [{ task: 'one', language: 'c', energyJoules: 1, seconds: 1, peakMemoryMiB: 1 }],
+  };
+  const html = await render(FactorComparison, { locale: 'en', data });
+  assert.equal(html.match(/No results yet\./g)?.length, 2);
+  assert.match(html, /<table/);
+});
+
+test('the pages render in every locale', async () => {
+  for (const locale of ['en', 'de']) {
+    assert.match(await render(Home.default, { locale }), /<table/);
+    assert.match(await render(Components.default, { locale }), /preliminary/);
+  }
+  assert.match(await render(NotFound, {}), /404/);
+  assert.equal(Home.getStaticPaths().length, 2);
+  assert.equal(Components.getStaticPaths().length, 2);
+});
