@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { PAGES } from '../../src/lib/pages.ts';
 
 assert.ok(existsSync('dist'), 'Run `just build` first');

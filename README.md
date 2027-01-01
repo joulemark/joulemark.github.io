@@ -21,7 +21,9 @@ Website that presents the Joulemark results.
 Requires Node (version in `.node-version`), pnpm (version in `package.json`), and `just`.
 
 - `just install` installs the pinned dependencies and the test browsers.
-- `just test` runs unit, integration, and end-to-end tests.
+- `just test` runs language, unit, integration, and end-to-end tests. CI fails below 90 % coverage:
+  unit tests for the TypeScript in `src/`, integration tests for components, layouts, and pages,
+  end-to-end tests for the browser scripts in `public/`, plus every control on every built page.
 - `just dev` starts the development server.
 - `just ci` checks, tests, and builds the site.
 
