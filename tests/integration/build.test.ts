@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { test } from 'vitest';
 import { PAGES } from '../../src/lib/pages.ts';
-import { SITE } from '../../src/lib/site.ts';
+import { SITE, SUPPORT } from '../../src/lib/site.ts';
 
 assert.ok(existsSync('dist'), 'Run `just build` first');
 
@@ -24,6 +24,16 @@ test('every locale has every page', () => {
     assert.ok(files.has(`de/${file}`), `de/${file}`);
   }
   assert.ok(files.has('404.html'));
+});
+
+test('funding is off: no support page and no link to it', () => {
+  assert.equal(SUPPORT, false, 'activation also updates this test');
+  for (const { file, html } of pages) {
+    assert.doesNotMatch(file, /support/);
+    assert.doesNotMatch(html, /support\/|Support Joulemark|Joulemark unterstützen/, file);
+    assert.doesNotMatch(html, /Support never influences|Unterstützung beeinflusst/, file);
+  }
+  assert.doesNotMatch(readFileSync('dist/sitemap.xml', 'utf8'), /support/);
 });
 
 test('the output is served without Jekyll', () => {

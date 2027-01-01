@@ -1,3 +1,4 @@
+import { SUPPORT } from './site.ts';
 import { TASK_IDS, type TaskId } from './tasks.ts';
 
 /**
@@ -12,6 +13,7 @@ export type PageId =
   | 'contribute/'
   | 'about/'
   | 'license/'
+  | 'support/'
   | 'components/';
 export const PAGES: readonly PageId[] = [
   '',
@@ -21,5 +23,6 @@ export const PAGES: readonly PageId[] = [
   'contribute/',
   'about/',
   'license/',
+  ...(SUPPORT ? (['support/'] as const) : []),
   'components/',
 ];

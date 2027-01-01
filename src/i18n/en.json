@@ -167,5 +167,21 @@
   "license.use1": "Allowed without asking: referring to Joulemark by name and linking to it, for example in articles and citations.",
   "license.use2": "Everything else needs written permission from the project owner, including use of the logo.",
   "license.marks": "Third-party marks",
-  "license.marks.text": "GitHub and its logo are trademarks of GitHub, Inc. The icon comes from Primer Octicons (MIT). Names of languages and tools belong to their owners."
+  "license.marks.text": "GitHub and its logo are trademarks of GitHub, Inc. The icon comes from Primer Octicons (MIT). Names of languages and tools belong to their owners.",
+  "nav.support": "Support",
+  "about.support": "Support",
+  "about.support.text": "Some parts of the project cost money. Support never influences tasks, measurements, or results.",
+  "support.title": "Support Joulemark",
+  "support.lead": "Help pay for the parts of the project that cost money.",
+  "support.costs": "What support pays for",
+  "support.costs.scope": "Planned use",
+  "support.cost1": "Dedicated measurement machine",
+  "support.cost2": "Electricity for measurement runs",
+  "support.cost3": "Domain and infrastructure",
+  "support.ways": "Ways to support",
+  "support.ways.scope": "Plain links, no embedded widgets",
+  "support.ways.none": "No funding provider has been set up yet.",
+  "support.ways.time": "Time counts too: add a language, translate this site, or improve a task.",
+  "support.independence": "Independence",
+  "support.independence.text": "Support never influences tasks, measurements, results, or the order in which languages appear. Supporters get no early access to results."
 }
