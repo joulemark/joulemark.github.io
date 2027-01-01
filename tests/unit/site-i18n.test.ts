@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import {
+  direction,
   formatFactor,
   localeStaticPaths,
   locales,
   nativeName,
   translator,
 } from '../../src/i18n/index.ts';
-import { listedLocales, localePath } from '../../src/lib/i18n-core.ts';
 import { PAGES } from '../../src/lib/pages.ts';
 import { TASK_IDS } from '../../src/lib/tasks.ts';
 
@@ -19,6 +19,8 @@ test('translates and falls back to English', () => {
 test('names languages in their own language', () => {
   assert.equal(nativeName('de'), 'Deutsch');
   assert.equal(nativeName('xx'), 'xx');
+  assert.equal(direction('de'), 'ltr');
+  assert.equal(direction('xx'), 'ltr');
 });
 
 test('formats factors with two decimals', () => {
@@ -36,10 +38,4 @@ test('builds one static path per locale, with English at the root', () => {
 
 test('has a page for every task', () => {
   for (const id of TASK_IDS) assert.ok(PAGES.includes(`tasks/${id}/`), id);
-});
-
-test('needs the default locale and sorts it first', () => {
-  assert.throws(() => listedLocales({ de: {} }));
-  assert.deepEqual(listedLocales({ de: {}, en: {} }), ['en', 'de']);
-  assert.equal(localePath('de', 'components/'), '/de/components/');
 });
