@@ -1,9 +1,11 @@
 import { DEFAULT_LOCALE, localePath } from './i18n-core.ts';
-import { PAGES, type PageId } from './pages.ts';
+import { isFilterState, PAGES, type PageId } from './pages.ts';
 import { SITE } from './site.ts';
 
 /** Pages that search engines may list once the preview ends. */
-export const INDEXABLE: readonly PageId[] = PAGES.filter((page) => page !== 'components/');
+export const INDEXABLE: readonly PageId[] = PAGES.filter(
+  (page) => page !== 'components/' && !isFilterState(page),
+);
 
 export const pageUrl = (locale: string, page: PageId) => SITE + localePath(locale, page);
 

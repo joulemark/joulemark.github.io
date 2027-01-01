@@ -46,6 +46,10 @@ export function formatFactor(locale: string, value: number): string {
   }).format(value);
 }
 
+export function formatValue(locale: string, value: number): string {
+  return new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 }).format(value);
+}
+
 export function localeStaticPaths() {
   return locales.map((locale) => ({
     params: { lang: locale === DEFAULT_LOCALE ? undefined : locale },

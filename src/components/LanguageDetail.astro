@@ -1,0 +1,62 @@
+---
+import { translator } from '../i18n/index.ts';
+import { localePath } from '../lib/i18n-core.ts';
+import { METRIC_COLUMNS, valueCells } from '../lib/variant-table.ts';
+import { groups, METRICS, rows, languageName, machineName, type Catalog } from '../lib/variants.ts';
+import ActionLink from './ActionLink.astro';
+import Card from './Card.astro';
+import DataTable from './DataTable.astro';
+import PageIntro from './PageIntro.astro';
+
+interface Props {
+  locale: string;
+  catalog: Catalog;
+  id: string;
+}
+const { locale, catalog, id } = Astro.props;
+const t = translator(locale);
+const columns = [t('variant.column'), ...METRICS.map((m) => t(METRIC_COLUMNS[m].label))];
+const tables = (historic: boolean) =>
+  groups(catalog, id).flatMap((group) => {
+    const list = rows(catalog, id, group).filter((row) => row.variant.historic === historic);
+    const title = `${group.task} · ${group.size} · ${machineName(catalog, group.machine)}`;
+    return list.length > 0 ? [{ title, rows: list.map((row) => valueCells(locale, t, row)) }] : [];
+  });
+const standard = tables(false);
+const historic = tables(true);
+---
+
+<PageIntro title={languageName(catalog, id)} lead={t('language.lead')}>
+  <div>
+    <ActionLink href={localePath(locale, `languages/${id}/compare/`)}>
+      {t('language.compare')}
+    </ActionLink>
+  </div>
+</PageIntro>
+
+{standard.map((table) => (
+  <Card title={table.title} scope={t('variant.interval')}>
+    <DataTable
+      caption={`${t('language.results')}: ${table.title}`}
+      columns={columns}
+      rows={table.rows}
+    />
+  </Card>
+))}
+
+{historic.length > 0 && (
+  <>
+    <Card title={t('language.historic')} scope={t('language.historic.scope')}>
+      {historic.map((table) => (
+        <>
+          <p>{table.title}</p>
+          <DataTable
+            caption={`${t('language.historic')}: ${table.title}`}
+            columns={columns}
+            rows={table.rows}
+          />
+        </>
+      ))}
+    </Card>
+  </>
+)}

@@ -11,7 +11,8 @@ Website that presents the Joulemark results.
 - One JSON file per language in `src/i18n/`. Its `$meta` block sets the native `name`,
   `maintenance` (`project` languages stay complete, `community` languages may fall behind),
   `released` (listed in the language menu; set from 90 % translated and kept), and `direction`
-- Invented sample data in `src/data/sample.json`, marked as illustrative
+- Invented sample data in `src/data/sample.json` (start page) and `src/data/variants.json`
+  (language pages and variant comparison), marked as illustrative and validated at build time
 
 ## Does not contain
 
@@ -31,7 +32,7 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
 
 ## Status
 
-The start page, the task pages, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparison uses invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list; set `PREVIEW` in `src/lib/site.ts` to `false` at launch. There are no published results.
+The start page, the task pages, one page and one variant comparison per language, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparisons use invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list (filtered comparison views are `noindex` and not listed); set `PREVIEW` in `src/lib/site.ts` to `false` at launch. There are no published results.
 
 ## Funding
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { test } from 'vitest';
-import { PAGES } from '../../src/lib/pages.ts';
+import { isFilterState, PAGES, type PageId } from '../../src/lib/pages.ts';
 import { SITE, SUPPORT } from '../../src/lib/site.ts';
 
 assert.ok(existsSync('dist'), 'Run `just build` first');
@@ -71,7 +71,10 @@ test('numbers follow the locale', () => {
 });
 
 const indexable = pages.filter(
-  ({ file }) => file !== '404.html' && !file.endsWith('components/index.html'),
+  ({ file }) =>
+    file !== '404.html' &&
+    !file.endsWith('components/index.html') &&
+    !isFilterState(file.slice(0, -'index.html'.length) as PageId),
 );
 const address = (file: string) => `${SITE}/${file.slice(0, -'index.html'.length)}`;
 
@@ -99,4 +102,15 @@ test('titles, descriptions, and canonical addresses are unique and complete', ()
 
 test('robots.txt allows crawling during the preview', () => {
   assert.equal(readFileSync('dist/robots.txt', 'utf8'), 'User-agent: *\nAllow: /\n');
+});
+
+test('every filter state of a comparison is built, linked, and kept out of search engines', () => {
+  const states = PAGES.filter(isFilterState);
+  assert.ok(states.length > 0);
+  const links = new Set(pages.flatMap(({ html }) => attributes(html, 'href')));
+  for (const state of states) {
+    assert.ok(links.has(`/${state}`), `${state} is not linked`);
+    const html = pages.find(({ file }) => file === `${state}index.html`)?.html ?? '';
+    assert.match(html, /name="robots" content="noindex"/, state);
+  }
 });

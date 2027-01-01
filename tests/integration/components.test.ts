@@ -23,6 +23,12 @@ import * as License from '../../src/pages/[...lang]/license.astro';
 import * as Method from '../../src/pages/[...lang]/method.astro';
 import * as Support from '../../src/pages/[...lang]/support.astro';
 import * as Home from '../../src/pages/[...lang]/index.astro';
+import * as Language from '../../src/pages/[...lang]/languages/[language]/index.astro';
+import * as Compare from '../../src/pages/[...lang]/languages/[language]/compare/[...state].astro';
+import LanguageDetail from '../../src/components/LanguageDetail.astro';
+import VariantComparison from '../../src/components/VariantComparison.astro';
+import { catalog, LANGUAGE_IDS } from '../../src/lib/languages.ts';
+import { states, type Catalog } from '../../src/lib/variants.ts';
 import type { Dataset } from '../../src/lib/factors.ts';
 
 let container: AstroContainer;
@@ -155,4 +161,89 @@ test('the content pages render in every locale', async () => {
   assert.match(contribute, /100\s%/);
   assert.match(await render(License.default, { locale: 'en' }), /CC BY 4\.0/);
   assert.match(await render(Method.default, { locale: 'en' }), /GCC/);
+});
+
+test('the language pages list all variants and keep historic ones apart', async () => {
+  assert.equal(Language.getStaticPaths().length, 2 * LANGUAGE_IDS.length);
+  const html = await render(Language.default, { locale: 'en', language: 'language-a' });
+  assert.match(html, /Illustrative data/);
+  assert.match(html, /aria-label="Results: n-body · L · Sample machine"/);
+  assert.match(html, /aria-label="Historic variants: n-body · L · Sample machine"/);
+  assert.match(html, /href="\/languages\/language-a\/compare\/"/);
+  const c = await render(Language.default, { locale: 'de', language: 'c' });
+  assert.doesNotMatch(c, /Historische Varianten/);
+  assert.match(c, /12,4 J/);
+});
+
+test('the comparison shows ratios only where the intervals are apart', async () => {
+  const paths = Compare.getStaticPaths();
+  const total = LANGUAGE_IDS.reduce((sum, id) => sum + states(catalog, id).length, 0);
+  assert.equal(paths.length, 2 * total);
+  const of = (id: string) => {
+    const found = paths.find((path) => path.props.language === id);
+    assert.ok(found, id);
+    return found;
+  };
+  const first = of('language-a');
+  assert.equal(first.params.state, undefined);
+  const html = await render(Compare.default, first.props);
+  assert.match(html, />0\.82</, 'AOT uses clearly less energy');
+  assert.match(html, /no clear difference/);
+  assert.match(html, /\(baseline\)/);
+  assert.match(html, /aria-label="Historic variants: /);
+  assert.doesNotMatch(html, /content="noindex, /);
+  const c = await render(Compare.default, of('c').props);
+  assert.match(c, /in this property alone/);
+  assert.doesNotMatch(c, /Historic variants/);
+});
+
+test('the filters keep the other choices and skip groups without a baseline', async () => {
+  const variant = { implementation: 'I', version: '1', runtimeMode: 'JIT', cores: 1 };
+  const value = { median: 1, low: 1, high: 1 };
+  const result = (name: string, task: 'n-body' | 'binary-trees', machine: string) => ({
+    language: 'x',
+    variant: name,
+    task,
+    size: 'L' as const,
+    machine,
+    energyJoules: value,
+    seconds: value,
+    peakMemoryMiB: value,
+  });
+  const data: Catalog = {
+    illustrative: false,
+    machines: { one: 'One', two: 'Two' },
+    languages: {
+      x: {
+        name: 'X',
+        variants: {
+          a: { ...variant, historic: false },
+          b: { ...variant, version: '2', historic: false },
+          old: { ...variant, historic: true },
+        },
+      },
+    },
+    results: [
+      result('a', 'n-body', 'one'),
+      result('b', 'n-body', 'one'),
+      result('b', 'n-body', 'two'),
+      result('a', 'binary-trees', 'two'),
+      result('old', 'binary-trees', 'one'),
+    ],
+  };
+  const state = { task: 'n-body', size: 'L', machine: 'one', baseline: 'b' };
+  const html = await render(VariantComparison, { locale: 'en', catalog: data, id: 'x', state });
+  // Baseline b is kept on the other machine.
+  assert.match(html, /compare\/n-body\/l\/two\/b\/"/);
+  // Only a was measured for binary-trees, and only on the other machine.
+  assert.match(html, /compare\/binary-trees\/l\/two\/a\/"/);
+  assert.doesNotMatch(html, /binary-trees\/l\/one/);
+  assert.match(
+    await render(VariantComparison, { locale: 'en', catalog: data, id: 'x' }),
+    /No results yet\./,
+  );
+  assert.match(
+    await render(LanguageDetail, { locale: 'en', catalog: data, id: 'x' }),
+    /Historic variants: binary-trees · L · One/,
+  );
 });

@@ -1,0 +1,47 @@
+---
+import Notice from '../../../../../components/Notice.astro';
+import VariantComparison from '../../../../../components/VariantComparison.astro';
+import { localeStaticPaths, translator } from '../../../../../i18n/index.ts';
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import { catalog, LANGUAGE_IDS } from '../../../../../lib/languages.ts';
+import { isFilterState } from '../../../../../lib/pages.ts';
+import { languageName, statePath, states, type State } from '../../../../../lib/variants.ts';
+
+export function getStaticPaths() {
+  return localeStaticPaths().flatMap(({ params, props }) =>
+    LANGUAGE_IDS.flatMap((language) => {
+      const all = states(catalog, language);
+      return (all.length > 0 ? all : [undefined]).map((state) => {
+        const path = state ? statePath(catalog, language, state) : '';
+        return {
+          // A rest parameter takes no trailing slash; the default state has none at all.
+          params: { ...params, language, state: path.slice(0, -1) || undefined },
+          props: { ...props, language, path, selected: state },
+        };
+      });
+    }),
+  );
+}
+
+interface Props {
+  locale: string;
+  language: string;
+  path: string;
+  selected: State | undefined;
+}
+const { locale, language, path, selected } = Astro.props;
+const t = translator(locale);
+const page = `languages/${language}/compare/${path}` as const;
+const title = t('compare.title').replace('{language}', languageName(catalog, language));
+---
+
+<BaseLayout
+  locale={locale}
+  description={`${title}. ${t('compare.lead')}`}
+  title={title}
+  page={page}
+  noindex={isFilterState(page)}
+>
+  {catalog.illustrative && <Notice>{t('notice.sample')}</Notice>}
+  <VariantComparison locale={locale} catalog={catalog} id={language} state={selected} />
+</BaseLayout>

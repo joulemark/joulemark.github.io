@@ -2,7 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage.ts';
 
-const pages = ['/', '/de/', '/components/', '/de/components/'];
+const pages = [
+  '/',
+  '/de/',
+  '/components/',
+  '/de/components/',
+  '/languages/language-a/',
+  '/de/languages/language-a/compare/',
+];
 
 /** Collects console errors, which include Content Security Policy violations. */
 function watch(page: Page) {
@@ -104,6 +111,24 @@ test('the navigation never wraps', async ({ page }) => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('every filter of the variant comparison has its own address', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Language A', exact: true }).click();
+    await page.getByRole('link', { name: 'Compare variants' }).click();
+    const filter = (name: string) => page.getByRole('navigation', { name, exact: true });
+    await filter('Task').getByRole('link', { name: 'binary-trees' }).click();
+    await expect(page).toHaveURL(
+      '/languages/language-a/compare/binary-trees/l/sample-machine/jit/',
+    );
+    await filter('Baseline').getByRole('link', { name: /AOT/ }).click();
+    await expect(page).toHaveURL(
+      '/languages/language-a/compare/binary-trees/l/sample-machine/aot/',
+    );
+    await filter('Task').getByRole('link', { name: 'n-body' }).click();
+    await filter('Input size').getByRole('link', { name: 'S' }).click();
+    await expect(page).toHaveURL('/languages/language-a/compare/n-body/s/sample-machine/aot/');
+  });
 
   test('the comparison can still be switched', async ({ page }) => {
     await page.goto('/');
