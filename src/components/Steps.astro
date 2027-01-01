@@ -1,0 +1,26 @@
+---
+interface Props {
+  items: string[];
+  ordered?: boolean;
+}
+const { items, ordered = false } = Astro.props;
+const List = ordered ? 'ol' : 'ul';
+---
+
+<List>
+  {items.map((item) => (
+    <li>{item}</li>
+  ))}
+</List>
+
+<style>
+  ol,
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 45rem;
+    margin: 0;
+    padding-left: 1.5rem;
+  }
+</style>

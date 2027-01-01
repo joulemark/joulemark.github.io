@@ -1,0 +1,22 @@
+---
+import TaskDetail from '../../../components/TaskDetail.astro';
+import { localeStaticPaths } from '../../../i18n/index.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { TASK_IDS, type TaskId } from '../../../lib/tasks.ts';
+
+export function getStaticPaths() {
+  return localeStaticPaths().flatMap(({ params, props }) =>
+    TASK_IDS.map((task) => ({ params: { ...params, task }, props: { ...props, task } })),
+  );
+}
+
+interface Props {
+  locale: string;
+  task: TaskId;
+}
+const { locale, task } = Astro.props;
+---
+
+<BaseLayout locale={locale} title={task} page={`tasks/${task}/`}>
+  <TaskDetail locale={locale} id={task} />
+</BaseLayout>

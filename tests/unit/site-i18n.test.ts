@@ -9,6 +9,7 @@ import {
 } from '../../src/i18n/index.ts';
 import { listedLocales, localePath } from '../../src/lib/i18n-core.ts';
 import { PAGES } from '../../src/lib/pages.ts';
+import { TASK_IDS } from '../../src/lib/tasks.ts';
 
 test('translates and falls back to English', () => {
   assert.equal(translator('de')('nav.home'), 'Start');
@@ -33,8 +34,12 @@ test('builds one static path per locale, with English at the root', () => {
   );
 });
 
+test('has a page for every task', () => {
+  for (const id of TASK_IDS) assert.ok(PAGES.includes(`tasks/${id}/`), id);
+});
+
 test('needs the default locale and sorts it first', () => {
   assert.throws(() => listedLocales({ de: {} }));
   assert.deepEqual(listedLocales({ de: {}, en: {} }), ['en', 'de']);
-  assert.equal(localePath('de', PAGES[1]), '/de/components/');
+  assert.equal(localePath('de', 'components/'), '/de/components/');
 });

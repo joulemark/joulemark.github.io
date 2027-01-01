@@ -1,0 +1,93 @@
+---
+import data from '../data/tasks.json';
+import { translator } from '../i18n/index.ts';
+import type { TaskId } from '../lib/tasks.ts';
+import ActionLink from './ActionLink.astro';
+import Card from './Card.astro';
+import CodeBlock from './CodeBlock.astro';
+import DataTable from './DataTable.astro';
+import FactList from './FactList.astro';
+import PageIntro from './PageIntro.astro';
+import Steps from './Steps.astro';
+
+interface Props {
+  locale: string;
+  id: TaskId;
+}
+const { locale, id } = Astro.props;
+const t = translator(locale);
+const task = data.tasks[id];
+const constants = 'constants' in task ? task.constants : undefined;
+const expected = 'expected' in task ? task.expected : undefined;
+const bodies = 'bodies' in task ? task.bodies : undefined;
+const definition = `https://github.com/${data.source.repository}/blob/${data.source.commit}/tasks/${id}/README.md`;
+const sizes = Object.entries(task.sizes);
+---
+
+<PageIntro title={id} lead={t(`task.${id}.summary`)}>
+  <p>{t(`task.${id}.origin`)}</p>
+  <FactList
+    items={[
+      { term: t('task.category'), value: task.category },
+      { term: t('task.version'), value: task.version },
+    ]}
+  />
+</PageIntro>
+
+<Card title={t('task.stresses')}>
+  <p>{t(`task.${id}.stresses`)}</p>
+</Card>
+
+<Card title={t('task.algorithm')}>
+  <Steps
+    ordered
+    items={(['step1', 'step2', 'step3', 'step4'] as const).map((step) => t(`task.${id}.${step}`))}
+  />
+  {constants && <CodeBlock code={constants} />}
+</Card>
+
+{bodies && (
+  <Card title={t('task.bodies')}>
+    <DataTable
+      caption={t('task.bodies')}
+      columns={[t('task.body'), 'x', 'y', 'z', 'vx', 'vy', 'vz', t('task.mass')]}
+      rows={bodies}
+    />
+  </Card>
+)}
+
+<Card title={t('task.rules')}>
+  <Steps items={[t(`task.${id}.rule1`), t(`task.${id}.rule2`)]} />
+</Card>
+
+<Card title={t('task.io')}>
+  <p>{t(`task.${id}.io`)}</p>
+  {expected && (
+    <>
+      <p>{t('task.expected')}</p>
+      <CodeBlock code={expected} />
+    </>
+  )}
+</Card>
+
+<Card title={t('task.sizes')}>
+  <DataTable
+    caption={t('task.sizes')}
+    columns={[t('task.size'), t(`task.unit.${task.sizeUnit as 'steps' | 'depth' | 'orders'}`)]}
+    rows={sizes.map(([size, value]) => [
+      size,
+      new Intl.NumberFormat(locale).format(Number(value.replaceAll(',', ''))),
+    ])}
+  />
+</Card>
+
+<Card title={t('task.check')}>
+  <p>{t(`task.${id}.check`)}</p>
+</Card>
+
+<Card title={t('task.reproduce')} scope={t('task.reproduce.lead')}>
+  <CodeBlock code={`just run ${id} <variant> S\njust validate ${id} <variant>`} />
+  <div>
+    <ActionLink href={definition}>{t('task.definition')}</ActionLink>
+  </div>
+</Card>
