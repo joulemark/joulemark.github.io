@@ -1,6 +1,6 @@
 ---
 import TaskDetail from '../../../components/TaskDetail.astro';
-import { localeStaticPaths } from '../../../i18n/index.ts';
+import { localeStaticPaths, translator } from '../../../i18n/index.ts';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { TASK_IDS, type TaskId } from '../../../lib/tasks.ts';
 
@@ -17,6 +17,11 @@ interface Props {
 const { locale, task } = Astro.props;
 ---
 
-<BaseLayout locale={locale} title={task} page={`tasks/${task}/`}>
+<BaseLayout
+  locale={locale}
+  description={translator(locale)(`task.${task}.summary`)}
+  title={task}
+  page={`tasks/${task}/`}
+>
   <TaskDetail locale={locale} id={task} />
 </BaseLayout>

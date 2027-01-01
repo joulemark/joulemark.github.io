@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { test } from 'vitest';
 import { PAGES } from '../../src/lib/pages.ts';
+import { SITE } from '../../src/lib/site.ts';
 
 assert.ok(existsSync('dist'), 'Run `just build` first');
 
@@ -42,7 +43,9 @@ for (const { file, html } of pages) {
 
   test(`${file} loads first-party files only and has no broken links`, () => {
     for (const source of attributes(html, 'src')) assert.match(source, /^\/(?!\/)/, source);
-    for (const link of attributes(html, 'href')) {
+    // Canonical and language links are absolute; check them like local ones.
+    for (const href of attributes(html, 'href')) {
+      const link = href.startsWith(`${SITE}/`) ? href.slice(SITE.length) : href;
       if (link.startsWith('#') || link.startsWith('https://github.com/')) continue;
       assert.match(link, /^\/(?!\/)/, link);
       const target = join('dist', link.endsWith('/') ? `${link}index.html` : link);
@@ -55,4 +58,35 @@ test('numbers follow the locale', () => {
   const page = (file: string) => pages.find((entry) => entry.file === file)?.html ?? '';
   assert.match(page('index.html'), />1\.00</);
   assert.match(page('de/index.html'), />1,00</);
+});
+
+const indexable = pages.filter(
+  ({ file }) => file !== '404.html' && !file.endsWith('components/index.html'),
+);
+const address = (file: string) => `${SITE}/${file.slice(0, -'index.html'.length)}`;
+
+test('the sitemap lists exactly the indexable pages', () => {
+  const xml = readFileSync('dist/sitemap.xml', 'utf8');
+  const listed = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? '');
+  assert.deepEqual(listed.sort(), indexable.map(({ file }) => address(file)).sort());
+});
+
+test('titles, descriptions, and canonical addresses are unique and complete', () => {
+  const seen = { title: new Set<string>(), description: new Set<string>() };
+  for (const { file, html } of indexable) {
+    const locale = file.startsWith('de/') ? 'de' : 'en';
+    const title = `${locale} ${html.match(/<title>([^<]+)</)?.[1]}`;
+    const description = `${locale} ${html.match(/name="description" content="([^"]+)"/)?.[1]}`;
+    assert.ok(!seen.title.has(title), title);
+    assert.ok(!seen.description.has(description), description);
+    seen.title.add(title);
+    seen.description.add(description);
+    assert.match(html, new RegExp(`rel="canonical" href="${address(file)}"`), file);
+    for (const lang of ['en', 'de', 'x-default'])
+      assert.match(html, new RegExp(`hreflang="${lang}"`), `${file} ${lang}`);
+  }
+});
+
+test('robots.txt allows crawling during the preview', () => {
+  assert.equal(readFileSync('dist/robots.txt', 'utf8'), 'User-agent: *\nAllow: /\n');
 });

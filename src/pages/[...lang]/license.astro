@@ -12,7 +12,12 @@ const { locale } = Astro.props;
 const t = translator(locale);
 ---
 
-<BaseLayout locale={locale} title={t('license.title')} page="license/">
+<BaseLayout
+  locale={locale}
+  description={t('license.lead')}
+  title={t('license.title')}
+  page="license/"
+>
   <PageIntro title={t('license.title')} lead={t('license.lead')} />
   <Card title={t('license.overview')}>
     <DataTable

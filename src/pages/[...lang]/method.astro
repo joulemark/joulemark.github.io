@@ -12,7 +12,7 @@ const { locale } = Astro.props;
 const t = translator(locale);
 ---
 
-<BaseLayout locale={locale} title={t('method.title')} page="method/">
+<BaseLayout locale={locale} description={t('method.lead')} title={t('method.title')} page="method/">
   <PageIntro title={t('method.title')} lead={t('method.lead')} />
   <Card title={t('method.protocol')}>
     <Steps
