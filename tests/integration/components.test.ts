@@ -24,6 +24,13 @@ import * as License from '../../src/pages/[...lang]/license.astro';
 import * as Method from '../../src/pages/[...lang]/method.astro';
 import * as Support from '../../src/pages/[...lang]/support.astro';
 import * as Home from '../../src/pages/[...lang]/index.astro';
+import * as Languages from '../../src/pages/[...lang]/languages/index.astro';
+import * as Language from '../../src/pages/[...lang]/languages/[language]/index.astro';
+import * as Compare from '../../src/pages/[...lang]/languages/[language]/compare/[...state].astro';
+import LanguageDetail from '../../src/components/LanguageDetail.astro';
+import VariantComparison from '../../src/components/VariantComparison.astro';
+import { catalog, LANGUAGE_IDS } from '../../src/lib/languages.ts';
+import { states, type Catalog } from '../../src/lib/variants.ts';
 import * as Results from '../../src/pages/[...lang]/results.astro';
 import * as Explorer from '../../src/pages/[...lang]/explorer.astro';
 import RunSpread from '../../src/components/RunSpread.astro';
@@ -161,6 +168,110 @@ test('the content pages render in every locale', async () => {
   assert.match(await render(Method.default, { locale: 'en' }), /GCC/);
 });
 
+test('the language pages list all variants and keep historic ones apart', async () => {
+  assert.equal(Language.getStaticPaths().length, 2 * LANGUAGE_IDS.length);
+  const html = await render(Language.default, { locale: 'en', language: 'language-a' });
+  assert.match(html, /Illustrative data/);
+  assert.match(html, /aria-label="Results: n-body · L · Sample machine"/);
+  assert.match(html, /aria-label="Historic variants: n-body · L · Sample machine"/);
+  assert.match(html, /href="\/languages\/language-a\/compare\/"/);
+  const c = await render(Language.default, { locale: 'de', language: 'c' });
+  assert.doesNotMatch(c, /Historische Varianten/);
+  assert.match(c, />12,4\n/);
+});
+
+test('the overview links every language, and language pages compare with C', async () => {
+  assert.equal(Languages.getStaticPaths().length, 2);
+  const overview = await render(Languages.default, { locale: 'de' });
+  for (const id of LANGUAGE_IDS)
+    assert.match(overview, new RegExp(`href="/de/languages/${id}/compare/"`));
+  const html = await render(Language.default, { locale: 'en', language: 'language-a' });
+  assert.match(html, />Energy to C</);
+  assert.match(html, />1\.55</);
+  const c = await render(Language.default, { locale: 'en', language: 'c' });
+  assert.match(c, />1\.00</);
+  assert.match(c, /no clear\ndifference/);
+});
+
+test('the comparison shows ratios only where the intervals are apart', async () => {
+  const paths = Compare.getStaticPaths();
+  const total = LANGUAGE_IDS.reduce((sum, id) => sum + states(catalog, id).length, 0);
+  assert.equal(paths.length, 2 * total);
+  const of = (id: string) => {
+    const found = paths.find((path) => path.props.language === id);
+    assert.ok(found, id);
+    return found;
+  };
+  const first = of('language-a');
+  assert.equal(first.params.state, undefined);
+  const html = await render(Compare.default, first.props);
+  assert.match(html, />0\.82</, 'AOT uses clearly less energy');
+  assert.match(html, /no clear\ndifference/);
+  assert.match(html, /\(baseline\)/);
+  assert.match(html, /aria-label="Historic variants: /);
+  assert.doesNotMatch(html, /content="noindex, /);
+  const c = await render(Compare.default, of('c').props);
+  assert.match(c, /in this property alone/);
+  assert.doesNotMatch(c, /Historic variants/);
+});
+
+test('the filters keep the other choices and skip groups without a baseline', async () => {
+  const variant = { implementation: 'I', version: '1', runtimeMode: 'JIT', cores: 1 };
+  const value = { median: 1, low: 1, high: 1 };
+  const result = (name: string, task: 'n-body' | 'binary-trees', machine: string) => ({
+    language: 'x',
+    variant: name,
+    task,
+    size: 'L' as const,
+    machine,
+    status: name === 'old' ? ('historic' as const) : ('current' as const),
+    measured: '2027-01-01',
+    runs: [1],
+    energyJoules: value,
+    seconds: value,
+    peakMemoryMiB: value,
+  });
+  const data: Catalog = {
+    illustrative: false,
+    reference: { language: 'x', variant: 'a' },
+    machines: { one: { name: 'One', cpu: 'C' }, two: { name: 'Two', cpu: 'C' } },
+    languages: {
+      x: {
+        name: 'X',
+        headline: ['a'],
+        variants: {
+          a: { ...variant, historic: false },
+          b: { ...variant, version: '2', runtimeMode: 'AOT', cores: 2, historic: false },
+          old: { ...variant, historic: true },
+        },
+      },
+    },
+    results: [
+      result('a', 'n-body', 'one'),
+      result('b', 'n-body', 'one'),
+      result('b', 'n-body', 'two'),
+      result('a', 'binary-trees', 'two'),
+      result('old', 'binary-trees', 'one'),
+    ],
+  };
+  const state = { task: 'n-body', size: 'L', machine: 'one', baseline: 'b' };
+  const html = await render(VariantComparison, { locale: 'en', catalog: data, id: 'x', state });
+  // Baseline b is kept on the other machine.
+  assert.match(html, /compare\/n-body\/l\/two\/b\/"/);
+  // Only a was measured for binary-trees, and only on the other machine.
+  assert.match(html, /compare\/binary-trees\/l\/two\/a\/"/);
+  assert.doesNotMatch(html, /binary-trees\/l\/one/);
+  assert.match(
+    await render(VariantComparison, { locale: 'en', catalog: data, id: 'x' }),
+    /No results yet\./,
+  );
+  const detail = await render(LanguageDetail, { locale: 'en', catalog: data, id: 'x' });
+  assert.match(detail, /Historic variants: binary-trees · L · One/);
+  // Variants without a common runtime mode or core count name them in their rows.
+  assert.match(detail, />Median \(confidence interval\)<\/p>/);
+  assert.match(detail, />I 2\nAOT, cores: 2</);
+});
+
 test('DataTable shows status cells and row attributes', async () => {
   const html = await render(DataTable, {
     caption: 'C',
@@ -179,15 +290,16 @@ test('DataTable shows status cells and row attributes', async () => {
 test('the results page lists every result with labels and hidden filters', async () => {
   assert.equal(Results.getStaticPaths().length, 2);
   for (const [locale, energy, status] of [
-    ['en', '12.4', 'preliminary'],
-    ['de', '12,4', 'vorläufig'],
+    ['en', '12.0', 'preliminary'],
+    ['de', '12,0', 'vorläufig'],
   ]) {
     const html = await render(Results.default, { locale });
-    assert.equal(html.match(/<tr[^>]*data-language=/g)?.length, 8);
+    assert.equal(html.match(/<tr[^>]*data-language=/g)?.length, 36);
     assert.match(html, /<form data-filters[^>]*hidden/);
-    assert.match(html, new RegExp(`>${energy}<`));
+    assert.match(html, new RegExp(`>${energy}\n`));
     assert.match(html, new RegExp(`>${status}<`));
     assert.match(html, /–/);
+    assert.match(html, />Language C</);
   }
 });
 
@@ -195,7 +307,6 @@ test('RunSpread places every run on a scale from zero', async () => {
   const row = {
     id: 'a',
     name: 'A',
-    extent: [4, 6],
     runs: [4, 5, 6],
     interval: [4.5, 5.5],
     median: 'median 5 J',
@@ -205,6 +316,8 @@ test('RunSpread places every run on a scale from zero', async () => {
   assert.equal(html.match(/<circle/g)?.length, 3);
   assert.match(html, /x1="40\.00%" x2="60\.00%"/);
   assert.match(html, /data-current/);
+  // The verdict compares the confidence intervals, not the range of the single runs.
+  assert.match(html, /data-low="4\.5" data-high="5\.5"/);
   const old = { ...row, status: { status: 'historic', label: 'historic' } };
   assert.doesNotMatch(
     await render(RunSpread, { rows: [old], end: 10, endLabel: '10 J' }),
@@ -215,11 +328,11 @@ test('RunSpread places every run on a scale from zero', async () => {
 test('the explorer lists every measured result with hidden controls', async () => {
   assert.equal(Explorer.getStaticPaths().length, 2);
   for (const [locale, median] of [
-    ['en', 'median 12.4 J'],
-    ['de', 'Median 12,4 J'],
+    ['en', 'median 12.0 J'],
+    ['de', 'Median 12,0 J'],
   ]) {
     const html = await render(Explorer.default, { locale });
-    assert.equal(html.match(/<li[^>]*data-entry=/g)?.length, 7);
+    assert.equal(html.match(/<li[^>]*data-entry=/g)?.length, 32);
     assert.match(html, /<form data-explorer[^>]*hidden/);
     assert.match(html, new RegExp(median ?? ''));
   }

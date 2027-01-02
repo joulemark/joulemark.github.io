@@ -41,7 +41,7 @@
     return paragraph;
   };
 
-  // Two results differ clearly only if neither their runs nor their intervals overlap.
+  // Two results differ clearly only if their confidence intervals do not overlap.
   const compare = (chosen) => {
     const { lower, same, few, unrated } = verdict.dataset;
     if (chosen.length < 2) return [line(few)];

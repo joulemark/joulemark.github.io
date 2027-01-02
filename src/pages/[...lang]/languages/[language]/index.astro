@@ -1,0 +1,33 @@
+---
+import LanguageDetail from '../../../../components/LanguageDetail.astro';
+import Notice from '../../../../components/Notice.astro';
+import { localeStaticPaths, translator } from '../../../../i18n/index.ts';
+import { pageText } from '../../../../i18n/pages.ts';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { catalog, LANGUAGE_IDS } from '../../../../lib/languages.ts';
+
+export function getStaticPaths() {
+  return localeStaticPaths().flatMap(({ params, props }) =>
+    LANGUAGE_IDS.map((language) => ({
+      params: { ...params, language },
+      props: { ...props, language },
+    })),
+  );
+}
+
+interface Props {
+  locale: string;
+  language: string;
+}
+const { locale, language } = Astro.props;
+const t = translator(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  {...pageText(locale, `languages/${language}/`)}
+  page={`languages/${language}/`}
+>
+  {catalog.illustrative && <Notice>{t('notice.sample')}</Notice>}
+  <LanguageDetail locale={locale} catalog={catalog} id={language} />
+</BaseLayout>
