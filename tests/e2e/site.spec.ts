@@ -147,14 +147,25 @@ test('the explorer does not present overlapping results as a win', async ({ page
   await page.goto('/explorer/');
   await expect(page).toHaveURL('/explorer/');
   const verdict = page.locator('[data-verdict]');
+  await expect(page.locator('li[data-entry]:visible')).toHaveCount(3);
+  // Only the first result of the default choice is current, so no pair gets a verdict.
+  await expect(verdict.locator('p')).toHaveCount(3);
+  await expect(verdict).toContainText(
+    'Language A, Toolchain A 1.0 and Language B, Toolchain B 3.2: no verdict',
+  );
+  await expect(verdict).not.toContainText(/used less energy|no clear difference/);
+
+  // The sample has no two current results in one group, so mark them as current here.
+  await page.locator('li[data-entry]').evaluateAll((rows) => {
+    for (const row of rows) row.setAttribute('data-current', '');
+  });
+  await page.getByRole('combobox', { name: /Series 1/ }).dispatchEvent('change');
   await expect(verdict).toContainText(
     'Language B, Toolchain B 3.2 and Language C, Toolchain C 2.7 show no clear difference.',
   );
   await expect(verdict).toContainText(
     'Language A, Toolchain A 1.0 used less energy than Language B, Toolchain B 3.2',
   );
-  await expect(verdict).toContainText('Not every chosen result is current.');
-  await expect(page.locator('li[data-entry]:visible')).toHaveCount(3);
 });
 
 test('the explorer keeps the choice in the address', async ({ page }) => {

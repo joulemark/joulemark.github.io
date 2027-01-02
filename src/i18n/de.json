@@ -238,5 +238,5 @@
   "explorer.lower": "{a} hat weniger Energie verbraucht als {b}: Läufe und Intervalle überlappen sich nicht.",
   "explorer.same": "{a} und {b} zeigen keinen klaren Unterschied.",
   "explorer.few": "Wähle mindestens zwei Ergebnisse zum Vergleichen.",
-  "explorer.caveat": "Nicht jedes gewählte Ergebnis ist aktuell. Beachte die Kennzeichnungen."
+  "explorer.unrated": "{a} und {b}: keine Aussage, weil nicht beide Ergebnisse aktuell sind. Siehe die Kennzeichnungen."
 }

@@ -238,5 +238,5 @@
   "explorer.lower": "{a} used less energy than {b}: their runs and intervals do not overlap.",
   "explorer.same": "{a} and {b} show no clear difference.",
   "explorer.few": "Choose at least two results to compare.",
-  "explorer.caveat": "Not every chosen result is current. See the labels."
+  "explorer.unrated": "{a} and {b}: no verdict, because not both results are current. See the labels."
 }
