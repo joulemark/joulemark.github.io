@@ -1,7 +1,14 @@
 ---
 import { formatFactor, translator } from '../i18n/index.ts';
 import { localePath } from '../lib/i18n-core.ts';
-import { measured, METRIC_COLUMNS, valueCells, variantName } from '../lib/variant-table.ts';
+import {
+  measured,
+  METRIC_COLUMNS,
+  tableNames,
+  valueCells,
+  valueColumn,
+  variantName,
+} from '../lib/variant-table.ts';
 import {
   DIMENSIONS,
   differsOnlyIn,
@@ -70,26 +77,33 @@ const filter = (key: keyof Group, label: (value: string) => string) => {
 
 const columns = [
   t('variant.column'),
-  ...METRICS.flatMap((metric) => {
-    const label = t(METRIC_COLUMNS[metric].label);
-    return [label, `${label} ${t('compare.relative')}`];
-  }),
+  ...METRICS.flatMap((metric) => [
+    valueColumn(t, metric),
+    `${t(METRIC_COLUMNS[metric].label)} ${t('compare.relative')}`,
+  ]),
 ];
-const compared = (reference: Row) => (row: Row) => [
-  row === reference
-    ? `${variantName(t, row.variant)} (${t('compare.baseline.mark')})`
-    : variantName(t, row.variant),
-  ...METRICS.flatMap((metric) => {
-    const value = measured(locale, metric, row.result[metric]);
-    if (row === reference) return [value, formatFactor(locale, 1)];
-    const factor = ratio(reference.result[metric], row.result[metric]);
-    return [value, factor === null ? t('compare.unclear') : formatFactor(locale, factor)];
-  }),
-];
+const compared = (reference: Row, list: Row[]) => {
+  const { shared, named } = tableNames(t, list);
+  const cells = named.map(({ row, name }) => [
+    row === reference ? `${name}\n(${t('compare.baseline.mark')})` : name,
+    ...METRICS.flatMap((metric) => {
+      const value = measured(locale, row.result[metric]);
+      if (row === reference) return [value, formatFactor(locale, 1)];
+      const factor = ratio(reference.result[metric], row.result[metric]);
+      return [value, factor === null ? t('compare.unclear') : formatFactor(locale, factor)];
+    }),
+  ]);
+  return { shared, cells };
+};
+const old = tableNames(t, historic);
 const sections = base
   ? DIMENSIONS.map((dimension) => ({
       dimension,
       others: standard.filter((row) => differsOnlyIn(base.variant, row.variant, dimension)),
+    })).map(({ dimension, others }) => ({
+      dimension,
+      others,
+      ...compared(base, [base, ...others]),
     }))
   : [];
 ---
@@ -123,10 +137,15 @@ const sections = base
 )}
 
 {base &&
-  sections.map(({ dimension, others }) => (
+  sections.map(({ dimension, others, shared, cells }) => (
     <Card
       title={t(`compare.${dimension}`)}
-      scope={dimension === 'implementation' ? t('compare.implementation.scope') : scope}
+      scope={[
+        dimension === 'implementation' ? t('compare.implementation.scope') : scope,
+        others.length === 0 ? '' : shared,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
     >
       {others.length === 0 ? (
         <p>{t('compare.none')}</p>
@@ -134,18 +153,21 @@ const sections = base
         <DataTable
           caption={`${t(`compare.${dimension}`)}: ${scope}`}
           columns={columns}
-          rows={[base, ...others].map(compared(base))}
+          rows={cells}
         />
       )}
     </Card>
   ))}
 
 {historic.length > 0 && (
-  <Card title={t('language.historic')} scope={t('language.historic.scope')}>
+  <Card
+    title={t('language.historic')}
+    scope={[t('language.historic.scope'), old.shared].filter(Boolean).join(' · ')}
+  >
     <DataTable
       caption={`${t('language.historic')}: ${scope}`}
-      columns={[t('variant.column'), ...METRICS.map((m) => t(METRIC_COLUMNS[m].label))]}
-      rows={historic.map((row) => valueCells(locale, t, row))}
+      columns={[t('variant.column'), ...METRICS.map((m) => valueColumn(t, m))]}
+      rows={old.named.map(({ row, name }) => valueCells(locale, name, row))}
     />
   </Card>
 )}

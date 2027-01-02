@@ -33,6 +33,8 @@ export interface Entry {
   language: string;
   implementation: string;
   version: string;
+  runtimeMode?: string;
+  gcMode?: string;
   status: Status;
   measurement?: Measurement;
 }
@@ -45,7 +47,7 @@ export interface Group {
   machineId: string;
   machine: Machine;
   cores: number;
-  /** Sorted by energy, lowest first; pending entries last. */
+  /** Sorted by energy, lowest first; pending entries last, historic ones after all others. */
   entries: Entry[];
 }
 
@@ -63,7 +65,7 @@ const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
 const isPositive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
-const isDate = (value: unknown): value is string =>
+export const isDate = (value: unknown): value is string =>
   typeof value === 'string' &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   !Number.isNaN(Date.parse(value)) &&
@@ -78,7 +80,7 @@ const MEASURED_FIELDS = [
   'measured',
 ] as const;
 
-function median(values: number[]): number {
+export function median(values: number[]): number {
   const sorted = values.toSorted((a, b) => a - b);
   const middle = sorted.length >> 1;
   const upper = sorted[middle] ?? 0;
@@ -134,6 +136,7 @@ export function parseResults(input: unknown, tasks: Record<string, string>): Res
   for (const result of results) {
     if (!isRecord(result)) throw new Error('A result must be an object');
     const { task, machine, cores, language, implementation, version, status } = result;
+    const { runtimeMode, gcMode } = result;
 
     if (typeof task !== 'string' || !isId(task) || !Object.hasOwn(tasks, task))
       throw new Error(`Unknown task: ${String(task)}`);
@@ -153,12 +156,14 @@ export function parseResults(input: unknown, tasks: Record<string, string>): Res
     const where = `${task}/${machine}/${cores}/${language}`;
     if (!isText(implementation) || !isText(version))
       throw new Error(`${where}: "implementation" and "version" must be texts`);
+    if ([runtimeMode, gcMode].some((mode) => mode !== undefined && !isText(mode)))
+      throw new Error(`${where}: "runtimeMode" and "gcMode" must be texts`);
     const label = STATUSES.find((id) => id === status);
     if (!label) throw new Error(`${where}: unknown status ${String(status)}`);
     if (label === 'pending' && MEASURED_FIELDS.some((field) => field in result))
       throw new Error(`${where}: a pending result has no values`);
 
-    const key = `${where}/${implementation}/${version}`;
+    const key = [where, implementation, version, runtimeMode, gcMode].join('/');
     if (seen.has(key)) throw new Error(`Duplicate result: ${key}`);
     seen.add(key);
 
@@ -177,13 +182,18 @@ export function parseResults(input: unknown, tasks: Record<string, string>): Res
       language,
       implementation,
       version,
+      ...(isText(runtimeMode) ? { runtimeMode } : {}),
+      ...(isText(gcMode) ? { gcMode } : {}),
       status: label,
       ...(label === 'pending' ? {} : { measurement: parseMeasurement(result, where) }),
     });
   }
 
   const energy = (entry: Entry) => entry.measurement?.energyJoules ?? Number.MAX_VALUE;
-  for (const group of groups.values()) group.entries.sort((a, b) => energy(a) - energy(b));
+  // Historic results are not ranked with standard programs: they follow them.
+  const historic = (entry: Entry) => Number(entry.status === 'historic');
+  for (const group of groups.values())
+    group.entries.sort((a, b) => historic(a) - historic(b) || energy(a) - energy(b));
   return {
     illustrative,
     languages: languages as Record<string, string>,

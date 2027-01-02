@@ -1,7 +1,13 @@
 ---
 import { translator } from '../i18n/index.ts';
 import { localePath } from '../lib/i18n-core.ts';
-import { METRIC_COLUMNS, referenceCells, valueCells } from '../lib/variant-table.ts';
+import {
+  METRIC_COLUMNS,
+  referenceCells,
+  tableNames,
+  valueCells,
+  valueColumn,
+} from '../lib/variant-table.ts';
 import {
   groups,
   METRICS,
@@ -23,23 +29,24 @@ interface Props {
 }
 const { locale, catalog, id } = Astro.props;
 const t = translator(locale);
-const columns = [t('variant.column'), ...METRICS.map((m) => t(METRIC_COLUMNS[m].label))];
+const columns = [t('variant.column'), ...METRICS.map((m) => valueColumn(t, m))];
 const compared = [
   t('variant.column'),
-  ...METRICS.flatMap((m) => {
-    const label = t(METRIC_COLUMNS[m].label);
-    return [label, `${label} ${t('language.reference')}`];
-  }),
+  ...METRICS.flatMap((m) => [
+    valueColumn(t, m),
+    `${t(METRIC_COLUMNS[m].label)} ${t('language.reference')}`,
+  ]),
 ];
 const tables = (historic: boolean) =>
   groups(catalog, id).flatMap((group) => {
     const list = rows(catalog, id, group).filter((row) => row.variant.historic === historic);
     const title = `${group.task} · ${group.size} · ${machineName(catalog, group.machine)}`;
     const reference = referenceResult(catalog, group);
-    const cells = list.map((row) =>
-      historic ? valueCells(locale, t, row) : referenceCells(locale, t, row, reference),
+    const { shared, named } = tableNames(t, list);
+    const cells = named.map(({ row, name }) =>
+      historic ? valueCells(locale, name, row) : referenceCells(locale, t, name, row, reference),
     );
-    return list.length > 0 ? [{ title, rows: cells }] : [];
+    return list.length > 0 ? [{ title, shared, rows: cells }] : [];
   });
 const standard = tables(false);
 const historic = tables(true);
@@ -57,7 +64,10 @@ const historic = tables(true);
 </PageIntro>
 
 {standard.map((table) => (
-  <Card title={table.title} scope={t('variant.interval')}>
+  <Card
+    title={table.title}
+    scope={[t('variant.interval'), table.shared].filter(Boolean).join(' · ')}
+  >
     <DataTable
       caption={`${t('language.results')}: ${table.title}`}
       columns={compared}
@@ -71,7 +81,7 @@ const historic = tables(true);
     <Card title={t('language.historic')} scope={t('language.historic.scope')}>
       {historic.map((table) => (
         <>
-          <p>{table.title}</p>
+          <p>{[table.title, table.shared].filter(Boolean).join(' · ')}</p>
           <DataTable
             caption={`${t('language.historic')}: ${table.title}`}
             columns={columns}

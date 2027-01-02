@@ -4,21 +4,17 @@ import DataTable from '../../components/DataTable.astro';
 import Notice from '../../components/Notice.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import RunSpread from '../../components/RunSpread.astro';
-import sample from '../../data/results-sample.json';
-import taskData from '../../data/tasks.json';
 import { formatNumber, localeStaticPaths, translator } from '../../i18n/index.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { resultSet as data } from '../../lib/languages.ts';
+import { modeName } from '../../lib/variant-table.ts';
 import { comparisons } from '../../lib/explorer.ts';
-import { parseResults, type Group } from '../../lib/results.ts';
+import { type Group } from '../../lib/results.ts';
 
 export const getStaticPaths = localeStaticPaths;
 
 const { locale } = Astro.props;
 const t = translator(locale);
-const data = parseResults(
-  sample,
-  Object.fromEntries(Object.entries(taskData.tasks).map(([id, task]) => [id, task.category])),
-);
 const number = (value: number) => formatNumber(locale, value, 1);
 const title = (group: Group) =>
   [
@@ -28,7 +24,10 @@ const title = (group: Group) =>
     group.machine.name,
   ].join(', ');
 
-const groups = comparisons(data).map(({ id, group, end, rows }) => ({
+const groups = comparisons(
+  data,
+  (entry) => `${entry.implementation} ${entry.version}, ${modeName(t, entry)}`,
+).map(({ id, group, end, rows }) => ({
   id,
   title: title(group),
   end,
@@ -49,9 +48,8 @@ const groups = comparisons(data).map(({ id, group, end, rows }) => ({
 const series = [t('explorer.series1'), t('explorer.series2'), t('explorer.series3')];
 const columns = [
   t('table.language'),
-  t('results.energy'),
+  `${t('results.energy')}: ${t('variant.interval')}`,
   t('explorer.runs'),
-  t('results.interval'),
   t('results.status'),
 ];
 ---
@@ -90,7 +88,7 @@ const columns = [
     data-lower={t('explorer.lower')}
     data-same={t('explorer.same')}
     data-few={t('explorer.few')}
-    data-caveat={t('explorer.caveat')}
+    data-unrated={t('explorer.unrated')}
     aria-live="polite"
     hidden
   ></div>
@@ -107,10 +105,9 @@ const columns = [
           caption={`${t('explorer.table')}: ${comparison.title}`}
           columns={columns}
           rows={comparison.rows.map((row) => [
-            row.name,
-            row.energy,
+            row.name.replace(', ', ',\n').replace(', GC', ',\nGC'),
+            `${row.energy}\n(${row.interval.map(number).join('–')})`,
             row.runs.map(number).join(' · '),
-            row.interval.map(number).join('–'),
             row.status ?? t('results.status.current'),
           ])}
           rowData={comparison.rows.map((row) => ({ 'data-entry': row.id }))}

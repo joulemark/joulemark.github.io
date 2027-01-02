@@ -35,7 +35,7 @@ export interface Insights {
 }
 
 /** No statement about results that are not current. */
-const current = (...chosen: Point[]) => chosen.every((point) => !point.variant.historic);
+const current = (...chosen: Point[]) => chosen.every((point) => point.result.status === 'current');
 
 /** How the energy of `other` relates to `base`. Overlapping intervals are no clear difference. */
 function compare(base: Point, other: Point): Claim {

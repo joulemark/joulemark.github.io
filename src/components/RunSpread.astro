@@ -9,8 +9,6 @@ interface Props {
     id: string;
     name: string;
     status?: ComponentProps<typeof StatusLabel> | undefined;
-    /** Lowest and highest value covered by runs and interval. */
-    extent: [number, number];
     runs: number[];
     interval: [number, number];
     median: string;
@@ -29,8 +27,8 @@ const at = (value: number) => `${((100 * value) / end).toFixed(2)}%`;
     <li
       data-entry={row.id}
       data-name={row.name}
-      data-low={row.extent[0]}
-      data-high={row.extent[1]}
+      data-low={row.interval[0]}
+      data-high={row.interval[1]}
       data-current={row.status ? null : ''}
     >
       <span class="name">

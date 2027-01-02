@@ -49,7 +49,7 @@ const table = (insight: Insight, first: string, head: (point: Point) => string) 
   columns: [
     first,
     t('results.energy'),
-    t('results.interval'),
+    t('insights.interval'),
     t('results.time'),
     t('results.status'),
   ],
@@ -58,9 +58,9 @@ const table = (insight: Insight, first: string, head: (point: Point) => string) 
     number(point.result.energyJoules.median),
     interval(point),
     number(point.result.seconds.median),
-    point.variant.historic
-      ? { status: 'historic' as const, label: t('results.status.historic') }
-      : t('results.status.current'),
+    point.result.status === 'current'
+      ? t('results.status.current')
+      : { status: point.result.status, label: t(`results.status.${point.result.status}`) },
   ]),
 });
 
@@ -157,13 +157,13 @@ const title = (
         interval: [(100 * e.low) / end(versions), (100 * e.high) / end(versions)],
         text: `${variant.version}: ${joules(e.median)}`,
       }))}
-      xStart={t('results.version')}
+      xStart={t('compare.version')}
       xEnd=""
       yEnd={`${t('insights.axis.energy')}: ${number(end(versions))}`}
     />
     <DataTable
-      caption={`${t('insights.table')}: ${t('results.version')}`}
-      {...table(versions, t('results.version'), (point) => point.variant.version)}
+      caption={`${t('insights.table')}: ${t('compare.version')}`}
+      {...table(versions, t('compare.version'), (point) => point.variant.version)}
     />
   </Card>
 )}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { insights } from '../../src/lib/insights.ts';
 import { catalog } from '../../src/lib/languages.ts';
-import type { Catalog, Variant } from '../../src/lib/variants.ts';
+import type { Catalog, Result, Variant } from '../../src/lib/variants.ts';
 
 const variant = (extra: Partial<Variant> = {}): Variant => ({
   implementation: 'x',
@@ -16,15 +16,19 @@ const variant = (extra: Partial<Variant> = {}): Variant => ({
 const of = (languages: Record<string, [Variant, number][]>): Catalog => ({
   illustrative: true,
   reference: { language: 'a', variant: 'v0' },
-  machines: { m: 'M' },
+  machines: { m: { name: 'M', cpu: 'C' } },
   languages: Object.fromEntries(
     Object.entries(languages).map(([id, list]) => [
       id,
-      { name: id, variants: Object.fromEntries(list.map(([v], index) => [`v${index}`, v])) },
+      {
+        name: id,
+        headline: [],
+        variants: Object.fromEntries(list.map(([v], index) => [`v${index}`, v])),
+      },
     ]),
   ),
   results: Object.entries(languages).flatMap(([language, list]) =>
-    list.map(([, energy], index) => {
+    list.map(([{ historic }, energy], index) => {
       const value = (median: number) => ({ median, low: median - 0.5, high: median + 0.5 });
       return {
         language,
@@ -32,6 +36,9 @@ const of = (languages: Record<string, [Variant, number][]>): Catalog => ({
         task: 'n-body' as const,
         size: 'L' as const,
         machine: 'm',
+        status: historic ? ('historic' as const) : ('current' as const),
+        measured: '2027-01-01',
+        runs: [energy],
         energyJoules: value(energy),
         seconds: value(energy / 10),
         peakMemoryMiB: value(1),
@@ -45,8 +52,10 @@ test('the sample answers all four questions for one task, size, and machine', ()
   assert.deepEqual(
     Object.entries(found).map(([id, insight]) => [id, insight.group.task, insight.claim]),
     [
-      ['energyTime', 'n-body', 'lower'],
-      ['versions', 'n-body', 'lower'],
+      // Not every step in run time is a clear step in energy in the sample.
+      ['energyTime', 'n-body', undefined],
+      // The older version in the sample is outdated, so there is no verdict.
+      ['versions', 'n-body', undefined],
       ['execution', 'n-body', 'lower'],
       ['cores', 'n-body', 'tradeoff'],
     ],
@@ -72,22 +81,26 @@ test('overlapping intervals are no difference', () => {
   assert.equal(jitAot(20, 10)?.lead.variant.runtimeMode, 'JIT');
 });
 
-test('versions are ordered as numbers, and an outdated one gets no verdict', () => {
-  const found = (historic: boolean) =>
-    insights(
-      of({
-        a: [
-          [variant({ version: '10.0' }), 10],
-          [variant({ version: '9.0', historic }), 20],
-        ],
-      }),
-    ).versions;
+test('versions are ordered as numbers, and a result that is not current gets no verdict', () => {
+  const found = (status: Result['status']) => {
+    const data = of({
+      a: [
+        [variant({ version: '10.0' }), 10],
+        [variant({ version: '9.0', historic: status === 'historic' }), 20],
+      ],
+    });
+    const older = data.results[1];
+    assert.ok(older);
+    older.status = status;
+    return insights(data).versions;
+  };
   assert.deepEqual(
-    found(false)?.points.map((point) => point.variant.version),
+    found('current')?.points.map((point) => point.variant.version),
     ['9.0', '10.0'],
   );
-  assert.equal(found(false)?.claim, 'lower');
-  assert.equal(found(true)?.claim, undefined);
+  assert.equal(found('current')?.claim, 'lower');
+  for (const status of ['preliminary', 'outdated', 'unsupported', 'historic'] as const)
+    assert.equal(found(status)?.claim, undefined, status);
 });
 
 test('core counts are compared for one variant', () => {

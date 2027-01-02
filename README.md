@@ -11,9 +11,10 @@ Website that presents the Joulemark results.
 - One JSON file per language in `src/i18n/`. Its `$meta` block sets the native `name`,
   `maintenance` (`project` languages stay complete, `community` languages may fall behind),
   `released` (listed in the language menu; set from 90 % translated and kept), and `direction`
-- Invented sample data in `src/data/sample.json` (start page), `src/data/results-sample.json`
-  (results table and comparison with single runs), and `src/data/variants.json` (language pages and
-  variant comparison), marked as illustrative and validated at build time
+- Invented sample data in `src/data/sample.json`, the one source of the start page, results table,
+  explorer, language pages, and variant comparison; marked as illustrative and validated at build
+  time. The start page counts the current default-size results of each language's `headline`
+  variants
 
 ## Does not contain
 
