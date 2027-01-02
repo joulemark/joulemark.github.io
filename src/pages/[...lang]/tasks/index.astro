@@ -5,6 +5,7 @@ import CardGrid from '../../../components/CardGrid.astro';
 import PageIntro from '../../../components/PageIntro.astro';
 import data from '../../../data/tasks.json';
 import { localeStaticPaths, translator } from '../../../i18n/index.ts';
+import { pageText } from '../../../i18n/pages.ts';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { localePath } from '../../../lib/i18n-core.ts';
 import { TASK_IDS } from '../../../lib/tasks.ts';
@@ -15,7 +16,7 @@ const { locale } = Astro.props;
 const t = translator(locale);
 ---
 
-<BaseLayout locale={locale} description={t('tasks.lead')} title={t('tasks.title')} page="tasks/">
+<BaseLayout locale={locale} {...pageText(locale, 'tasks/')} page="tasks/">
   <PageIntro title={t('tasks.title')} lead={t('tasks.lead')} />
   <CardGrid>
     {TASK_IDS.map((id) => (

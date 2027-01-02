@@ -6,6 +6,8 @@
     "direction": "ltr"
   },
   "meta.description": "How much energy does your code use? Programming languages compared on the same tasks.",
+  "llms.status": "No results have been published yet. The comparison on the start page shows invented sample data: languages and values are not measured.",
+  "llms.pages": "Pages",
   "nav.home": "Home",
   "nav.components": "Components",
   "nav.menu": "Menu",
