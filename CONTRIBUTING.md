@@ -15,14 +15,14 @@ All contributions follow the rules below, so that every Joulemark repository wor
 
 ## Repository layout
 
-| Path | Content |
-|---|---|
-| `src/` | Pages, layouts, components, styles, and TypeScript logic |
-| `src/i18n/` | One JSON file per language |
-| `src/data/` | Data shown on the site |
-| `public/` | Browser scripts and static files |
-| `tests/` | Language, unit, integration, end-to-end, and page weight tests |
-| `justfile` | Commands |
+| Path        | Content                                                        |
+| ----------- | -------------------------------------------------------------- |
+| `src/`      | Pages, layouts, components, styles, and TypeScript logic       |
+| `src/i18n/` | One JSON file per language                                     |
+| `src/data/` | Data shown on the site                                         |
+| `public/`   | Browser scripts and static files                               |
+| `tests/`    | Language, unit, integration, end-to-end, and page weight tests |
+| `justfile`  | Commands                                                       |
 
 ## Development workflow
 
@@ -31,13 +31,13 @@ All contributions follow the rules below, so that every Joulemark repository wor
 3. Install what is needed, then make your change.
 4. Run all checks before you open a pull request.
 
-| Command | Purpose |
-|---|---|
-| `just install` | Install the pinned dependencies and the test browsers |
-| `just dev` | Start the development server |
-| `just lint` | Check formatting, types, and static rules |
-| `just test` | Build the site and run all tests, including the page weight budget |
-| `just ci` | Run `lint`, `test`, and the dependency audit |
+| Command        | Purpose                                                            |
+| -------------- | ------------------------------------------------------------------ |
+| `just install` | Install the pinned dependencies and the test browsers              |
+| `just dev`     | Start the development server                                       |
+| `just lint`    | Check formatting, types, and static rules                          |
+| `just test`    | Build the site and run all tests, including the page weight budget |
+| `just ci`      | Run `lint`, `test`, and the dependency audit                       |
 
 You need Node (version in [`.node-version`](.node-version)), pnpm (version in [`package.json`](package.json)), and `just` 1.60.0. If the test browsers miss system libraries, run `pnpm exec playwright install-deps chromium firefox`, as CI does.
 
@@ -53,19 +53,19 @@ Commit messages and pull request titles follow [Conventional Commits 1.0.0](http
 <type>[optional scope]: <description>
 ```
 
-| Type | Use for |
-|---|---|
-| `feat` | New behavior |
-| `fix` | Bug fix |
-| `perf` | Faster or leaner, with measurements |
+| Type       | Use for                                    |
+| ---------- | ------------------------------------------ |
+| `feat`     | New behavior                               |
+| `fix`      | Bug fix                                    |
+| `perf`     | Faster or leaner, with measurements        |
 | `refactor` | Restructuring without a change in behavior |
-| `test` | Tests only |
-| `docs` | Documentation only |
-| `style` | Formatting only |
-| `build` | Build system and dependencies |
-| `ci` | Workflows and CI configuration |
-| `chore` | Maintenance that fits no other type |
-| `revert` | Reverts an earlier commit |
+| `test`     | Tests only                                 |
+| `docs`     | Documentation only                         |
+| `style`    | Formatting only                            |
+| `build`    | Build system and dependencies              |
+| `ci`       | Workflows and CI configuration             |
+| `chore`    | Maintenance that fits no other type        |
+| `revert`   | Reverts an earlier commit                  |
 
 Mark a breaking change with `!` after the type or scope, or with a `BREAKING CHANGE:` footer.
 
