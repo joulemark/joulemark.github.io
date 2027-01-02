@@ -10,7 +10,10 @@ import { afterAll, beforeAll, test } from 'vitest';
 import budget from '../../budget.json' with { type: 'json' };
 
 const ORIGIN = 'http://budget.test';
-const KINDS: Record<string, { kind: keyof typeof budget; type: string }> = {
+type Kind = keyof typeof budget.default;
+/** Limits of single pages that differ from the default. */
+const OVERRIDES: Record<string, Partial<Record<Kind, number>>> = budget.pages;
+const KINDS: Record<string, { kind: Kind; type: string }> = {
   '.html': { kind: 'html', type: 'text/html; charset=utf-8' },
   '.css': { kind: 'css', type: 'text/css' },
   '.js': { kind: 'js', type: 'text/javascript' },
@@ -54,8 +57,9 @@ async function weigh(path: string) {
   });
   await page.goto(ORIGIN + path);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  // Headless browsers skip the icon, visitors load it.
-  const icon = await page.locator('link[rel="icon"]').getAttribute('href');
+  // Headless browsers skip the icon, visitors load it. Browsers with SVG support take the SVG
+  // icon, not the ICO fallback.
+  const icon = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href');
   if (icon) requested.add(new URL(icon, ORIGIN).href);
   await context.close();
 
@@ -70,14 +74,21 @@ async function weigh(path: string) {
   return bytes;
 }
 
+test('every page with its own limits exists', () => {
+  assert.deepEqual(
+    Object.keys(OVERRIDES).filter((path) => !paths.includes(path)),
+    [],
+  );
+});
+
 test('every page stays within the page weight budget', { timeout: 300_000 }, async () => {
   const weights: Record<string, Awaited<ReturnType<typeof weigh>>> = {};
   const over: string[] = [];
   for (const path of paths) {
     const bytes = await weigh(path);
     weights[path] = bytes;
-    for (const [kind, limit] of Object.entries(budget)) {
-      const size = bytes[kind as keyof typeof budget];
+    for (const [kind, limit] of Object.entries({ ...budget.default, ...OVERRIDES[path] })) {
+      const size = bytes[kind as Kind];
       if (size > limit) over.push(`${path}: ${kind} ${size} B is above ${limit} B`);
     }
   }

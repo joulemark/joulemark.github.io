@@ -38,6 +38,7 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
 - `just budget` checks what each built page transfers on a first visit against the limits in
   `budget.json`, in bytes per type. Text files count with gzip level 6, fonts as stored.
   Raise a limit only in a pull request that states the new measured value.
+  `default` holds the limits of every page, `pages` the ones a single page has instead.
 - The end-to-end tests check every built page against WCAG 2.2 A and AA (axe, both themes) and
   for sideways overflow at 320 px, also with wider text spacing.
 - `just dev` starts the development server.

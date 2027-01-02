@@ -1,8 +1,18 @@
 {
-  "html": 4700,
-  "css": 3700,
-  "js": 600,
-  "font": 282000,
-  "image": 4200,
-  "total": 300000
+  "default": {
+    "html": 4700,
+    "css": 3700,
+    "js": 600,
+    "font": 187000,
+    "image": 4200,
+    "total": 300000
+  },
+  "pages": {
+    "/components/": { "font": 282000 },
+    "/de/components/": { "font": 282000 },
+    "/explorer/": { "html": 8150 },
+    "/de/explorer/": { "html": 8150 },
+    "/results/": { "html": 5100 },
+    "/de/results/": { "html": 5100 }
+  }
 }
