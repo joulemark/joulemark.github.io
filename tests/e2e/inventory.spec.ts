@@ -12,6 +12,11 @@ const paths = readdirSync('dist', { recursive: true, encoding: 'utf8' })
 
 for (const path of [...paths, '/404.html']) {
   test(`every control on ${path} works`, async ({ page }) => {
+    const foreign: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.protocol !== 'data:' && url.hostname !== '127.0.0.1') foreign.push(request.url());
+    });
     await page.goto(path);
 
     const unknown = page.locator(
@@ -78,5 +83,6 @@ for (const path of [...paths, '/404.html']) {
       const href = (await link.getAttribute('href')) ?? '';
       expect((await page.request.get(href)).status(), href).toBe(200);
     }
+    expect(foreign, 'first-party requests only').toEqual([]);
   });
 }
