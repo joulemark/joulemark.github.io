@@ -12,6 +12,7 @@ Website that presents the Joulemark results.
   `maintenance` (`project` languages stay complete, `community` languages may fall behind),
   `released` (listed in the language menu; set from 90 % translated and kept), and `direction`
 - Invented sample data in `src/data/sample.json`, marked as illustrative
+- The state of the public language repositories in `src/data/open-languages.json`, with the check date
 
 ## Does not contain
 

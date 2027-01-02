@@ -1,0 +1,45 @@
+---
+// State of the public language repositories. Kept apart from results: nothing here is measured.
+import data from '../data/open-languages.json';
+import { translator } from '../i18n/index.ts';
+import { TASK_IDS } from '../lib/tasks.ts';
+import ActionLink from './ActionLink.astro';
+import Card from './Card.astro';
+import DataTable from './DataTable.astro';
+
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const t = translator(locale);
+const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
+  new Date(data.checked),
+);
+const list = (ids: string[]) => ids.join(', ') || '–';
+---
+
+<Card title={t('contribute.open')} scope={`${t('contribute.open.scope')} ${date}.`}>
+  <DataTable
+    caption={t('contribute.open')}
+    columns={[t('table.language'), t('contribute.open.done'), t('contribute.open.missing')]}
+    rows={data.languages.map(({ name, tasks }) => [
+      name,
+      list(tasks),
+      list(TASK_IDS.filter((id) => !tasks.includes(id))),
+    ])}
+  />
+  <p>{t('contribute.open.other')}</p>
+  <div class="links">
+    {data.languages.map(({ repository }) => (
+      <ActionLink href={`https://github.com/joulemark/${repository}`}>{repository}</ActionLink>
+    ))}
+  </div>
+</Card>
+
+<style>
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+</style>
