@@ -1,0 +1,169 @@
+---
+import Card from '../../components/Card.astro';
+import DataTable from '../../components/DataTable.astro';
+import Notice from '../../components/Notice.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import RunSpread from '../../components/RunSpread.astro';
+import sample from '../../data/results-sample.json';
+import taskData from '../../data/tasks.json';
+import { formatNumber, localeStaticPaths, translator } from '../../i18n/index.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { comparisons } from '../../lib/explorer.ts';
+import { parseResults, type Group } from '../../lib/results.ts';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+const data = parseResults(
+  sample,
+  Object.fromEntries(Object.entries(taskData.tasks).map(([id, task]) => [id, task.category])),
+);
+const number = (value: number) => formatNumber(locale, value, 1);
+const title = (group: Group) =>
+  [
+    group.task,
+    t('results.group.size').replace('{size}', group.size),
+    t('results.group.cores').replace('{cores}', String(group.cores)),
+    group.machine.name,
+  ].join(', ');
+
+const groups = comparisons(data).map(({ id, group, end, rows }) => ({
+  id,
+  title: title(group),
+  end,
+  rows: rows.map(({ measurement: m, status, ...row }) => ({
+    ...row,
+    status: status === 'current' ? undefined : { status, label: t(`results.status.${status}`) },
+    energy: number(m.energyJoules),
+    runs: m.runs,
+    interval: m.energyInterval,
+    median: t('explorer.median').replace('{value}', number(m.energyJoules)),
+    description: t('explorer.range')
+      .replace('{name}', row.name)
+      .replace('{low}', number(Math.min(...m.runs)))
+      .replace('{high}', number(Math.max(...m.runs))),
+  })),
+}));
+
+const series = [t('explorer.series1'), t('explorer.series2'), t('explorer.series3')];
+const columns = [
+  t('table.language'),
+  t('results.energy'),
+  t('explorer.runs'),
+  t('results.interval'),
+  t('results.status'),
+];
+---
+
+<BaseLayout
+  locale={locale}
+  description={t('explorer.lead')}
+  title={t('explorer.title')}
+  page="explorer/"
+>
+  {data.illustrative && <Notice>{t('notice.sample')}</Notice>}
+  <PageIntro title={t('explorer.title')} lead={t('explorer.lead')}>
+    {/* Hidden until public/explorer.js runs, because the controls do nothing without it. */}
+    <form data-explorer aria-label={t('explorer.controls')} autocomplete="off" hidden>
+      <label class="group">
+        {t('explorer.group')}
+        <select name="group">
+          {groups.map((comparison) => (
+            <option value={comparison.id}>{comparison.title}</option>
+          ))}
+        </select>
+      </label>
+      {series.map((label, index) => (
+        <label>
+          {label}
+          <select name={`s${index + 1}`}>
+            <option value="">{t('explorer.none')}</option>
+          </select>
+        </label>
+      ))}
+    </form>
+  </PageIntro>
+  {groups.length === 0 && <p>{t('home.empty')}</p>}
+  <div
+    data-verdict
+    data-lower={t('explorer.lower')}
+    data-same={t('explorer.same')}
+    data-few={t('explorer.few')}
+    data-caveat={t('explorer.caveat')}
+    aria-live="polite"
+    hidden
+  ></div>
+  {groups.map((comparison) => (
+    <div data-comparison={comparison.id}>
+      <Card title={comparison.title} scope={t('explorer.scope')}>
+        <RunSpread
+          rows={comparison.rows}
+          end={comparison.end}
+          endLabel={`${new Intl.NumberFormat(locale).format(comparison.end)} J`}
+        />
+        <h3>{t('explorer.table')}</h3>
+        <DataTable
+          caption={`${t('explorer.table')}: ${comparison.title}`}
+          columns={columns}
+          rows={comparison.rows.map((row) => [
+            row.name,
+            row.energy,
+            row.runs.map(number).join(' · '),
+            row.interval.map(number).join('–'),
+            row.status ?? t('results.status.current'),
+          ])}
+          rowData={comparison.rows.map((row) => ({ 'data-entry': row.id }))}
+        />
+      </Card>
+    </div>
+  ))}
+  <script is:inline src="/explorer.js" defer></script>
+</BaseLayout>
+
+<style>
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  form[hidden],
+  [data-verdict][hidden] {
+    display: none;
+  }
+
+  label {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .group {
+    flex-basis: 100%;
+  }
+
+  select {
+    min-height: 2.75rem;
+    min-width: 0;
+    padding: 0 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font: inherit;
+  }
+
+  [data-verdict] {
+    color: var(--text);
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 1rem;
+  }
+</style>

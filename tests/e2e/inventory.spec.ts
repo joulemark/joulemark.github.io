@@ -15,7 +15,7 @@ for (const path of [...paths, '/404.html']) {
     await page.goto(path);
 
     const unknown = page.locator(
-      'select:not([data-filters] select), textarea, input:not([type="radio"]), button:not([data-theme-toggle]), [onclick]',
+      'select:not([data-filters] select, [data-explorer] select), textarea, input:not([type="radio"]), button:not([data-theme-toggle]), [onclick]',
     );
     await expect(unknown).toHaveCount(0);
 
@@ -29,6 +29,18 @@ for (const path of [...paths, '/404.html']) {
         await select.selectOption(value);
         expect(new URL(page.url()).searchParams.get(name)).toBe(value || null);
         await expect(page.locator('[data-group]:visible').first()).toBeVisible();
+      }
+    }
+
+    for (const select of await page.locator('[data-explorer] select').all()) {
+      const name = (await select.getAttribute('name')) ?? '';
+      const values = await select
+        .locator('option')
+        .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+      for (const value of values.toReversed()) {
+        await select.selectOption(value);
+        expect(new URL(page.url()).searchParams.get(name)).toBe(value || null);
+        await expect(page.locator('[data-comparison]:visible')).toHaveCount(1);
       }
     }
 
