@@ -273,3 +273,38 @@ for (const path of ['/feed.xml', '/de/feed.xml']) {
     expect(root).toBe('rss');
   });
 }
+
+for (const path of ['/insights/', '/de/insights/']) {
+  test(`${path} has no overlapping chart labels`, async ({ page }) => {
+    await page.goto(path);
+    for (const spacing of [false, true]) {
+      // The wider text spacing of WCAG 1.4.12.
+      if (spacing)
+        await page.evaluate(() => {
+          for (const text of document.querySelectorAll<SVGElement>('svg.chart text'))
+            text.style.setProperty('letter-spacing', '0.12em', 'important');
+        });
+      for (const width of [320, 360, 390, 480, 640, 768, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const found = await page.locator('svg.chart').evaluateAll((charts) =>
+          charts.flatMap((chart) => {
+            const texts = [...chart.querySelectorAll('text')]
+              .filter((text) => text.textContent?.trim())
+              .map((text) => [text.textContent?.trim(), text.getBoundingClientRect()] as const);
+            return texts.flatMap(([name, a], index) =>
+              texts
+                .slice(index + 1)
+                .filter(
+                  ([, b]) =>
+                    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+                )
+                .map(([other]) => `${name} / ${other}`),
+            );
+          }),
+        );
+        expect(found, `${width}px, wider spacing: ${spacing}`).toEqual([]);
+      }
+    }
+    await expect(page.locator('svg.chart')).toHaveCount(2);
+  });
+}

@@ -1,6 +1,8 @@
 ---
 // Points on two scales from zero, drawn without scripts. Marker shape and line style tell series
 // apart, so the chart can be read without color.
+import { HEADROOM, PLOT_HEIGHT, placeLabels } from '../lib/chart-labels.ts';
+
 interface Props {
   /** Text alternative; the same data also follows as a table. */
   label: string;
@@ -22,13 +24,16 @@ const { label, points, line = false, xStart, xEnd, yEnd } = Astro.props;
 const percent = (value: number) => `${value.toFixed(2)}%`;
 const top = (value: number) => percent(100 - value);
 const markers = ['circle', 'square', 'triangle'] as const;
+const { labels, height } = placeLabels(points, { yEnd, xStart, xEnd });
+// The height grows if labels of a crowded plot continue below it.
+const total = Math.ceil(HEADROOM + height + 8);
 ---
 
-<svg class="chart" role="img" aria-label={label} width="100%" height="280">
+<svg class="chart" role="img" aria-label={label} width="100%" height={total}>
   <text x="0" y="16">
     {yEnd}
   </text>
-  <svg x="6%" y="36" width="88%" height="200" overflow="visible">
+  <svg x="6%" y={HEADROOM} width="88%" height={PLOT_HEIGHT} overflow="visible">
     <line class="axis" x1="0" x2="0" y1="0" y2="100%" />
     <line class="axis" x1="0" x2="100%" y1="100%" y2="100%" />
     {line &&
@@ -46,12 +51,21 @@ const markers = ['circle', 'square', 'triangle'] as const;
     {points.map((point, index) => (
       <g class={line ? 'series-1' : `series-${(index % markers.length) + 1}`}>
         <svg x={percent(point.x)} y={top(point.y)} overflow="visible">
+          {labels[index]?.leader && (
+            <line
+              class="leader"
+              x1="0"
+              x2="0"
+              y1={labels[index].leader[0]}
+              y2={labels[index].leader[1]}
+            />
+          )}
           {(line ? 'circle' : markers[index % markers.length]) === 'circle' && <circle r="6" />}
           {!line && markers[index % markers.length] === 'square' && (
             <rect x="-6" y="-6" width="12" height="12" />
           )}
           {!line && markers[index % markers.length] === 'triangle' && <path d="M0 -7L7 6H-7Z" />}
-          <text y="-14" text-anchor={point.x > 60 ? 'end' : point.x < 20 ? 'start' : 'middle'}>
+          <text y={labels[index]?.dy} text-anchor={labels[index]?.anchor}>
             {point.text}
           </text>
         </svg>
@@ -92,7 +106,8 @@ const markers = ['circle', 'square', 'triangle'] as const;
     fill: var(--text);
   }
 
-  .axis {
+  .axis,
+  .leader {
     stroke: var(--border);
   }
 
