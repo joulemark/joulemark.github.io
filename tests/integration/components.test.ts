@@ -34,6 +34,8 @@ import { catalog, LANGUAGE_IDS } from '../../src/lib/languages.ts';
 import { states, type Catalog } from '../../src/lib/variants.ts';
 import * as Results from '../../src/pages/[...lang]/results.astro';
 import * as Explorer from '../../src/pages/[...lang]/explorer.astro';
+import InsightCharts from '../../src/components/InsightCharts.astro';
+import * as Insights from '../../src/pages/[...lang]/insights.astro';
 import RunSpread from '../../src/components/RunSpread.astro';
 import type { Dataset } from '../../src/lib/factors.ts';
 
@@ -89,8 +91,8 @@ test('Tabs checks the first item and rejects more than six', async () => {
 });
 
 test('NavLinks and LanguageMenu mark the current page and keep it', async () => {
-  const nav = await render(NavLinks, { locale: 'de', page: 'components/' });
-  assert.match(nav, /href="\/de\/components\/" aria-current="page"/);
+  const nav = await render(NavLinks, { locale: 'de', page: 'insights/' });
+  assert.match(nav, /href="\/de\/insights\/" aria-current="page"/);
   const menu = await render(LanguageMenu, { locale: 'de', page: 'components/' });
   assert.match(menu, /href="\/components\/"/);
   assert.match(menu, /aria-label="DE, Sprache: Deutsch"/);
@@ -185,7 +187,7 @@ test('the language pages list all variants and keep historic ones apart', async 
   assert.match(html, /href="\/languages\/language-a\/compare\/"/);
   const c = await render(Language.default, { locale: 'de', language: 'c' });
   assert.doesNotMatch(c, /Historische Varianten/);
-  assert.match(c, /12,4 J/);
+  assert.match(c, />12,4\n/);
 });
 
 test('the overview links every language, and language pages compare with C', async () => {
@@ -198,7 +200,7 @@ test('the overview links every language, and language pages compare with C', asy
   assert.match(html, />1\.55</);
   const c = await render(Language.default, { locale: 'en', language: 'c' });
   assert.match(c, />1\.00</);
-  assert.match(c, /no clear difference/);
+  assert.match(c, /no clear\ndifference/);
 });
 
 test('the comparison shows ratios only where the intervals are apart', async () => {
@@ -214,7 +216,7 @@ test('the comparison shows ratios only where the intervals are apart', async () 
   assert.equal(first.params.state, undefined);
   const html = await render(Compare.default, first.props);
   assert.match(html, />0\.82</, 'AOT uses clearly less energy');
-  assert.match(html, /no clear difference/);
+  assert.match(html, /no clear\ndifference/);
   assert.match(html, /\(baseline\)/);
   assert.match(html, /aria-label="Historic variants: /);
   assert.doesNotMatch(html, /content="noindex, /);
@@ -232,6 +234,9 @@ test('the filters keep the other choices and skip groups without a baseline', as
     task,
     size: 'L' as const,
     machine,
+    status: name === 'old' ? ('historic' as const) : ('current' as const),
+    measured: '2027-01-01',
+    runs: [1],
     energyJoules: value,
     seconds: value,
     peakMemoryMiB: value,
@@ -239,13 +244,14 @@ test('the filters keep the other choices and skip groups without a baseline', as
   const data: Catalog = {
     illustrative: false,
     reference: { language: 'x', variant: 'a' },
-    machines: { one: 'One', two: 'Two' },
+    machines: { one: { name: 'One', cpu: 'C' }, two: { name: 'Two', cpu: 'C' } },
     languages: {
       x: {
         name: 'X',
+        headline: ['a'],
         variants: {
           a: { ...variant, historic: false },
-          b: { ...variant, version: '2', historic: false },
+          b: { ...variant, version: '2', runtimeMode: 'AOT', cores: 2, historic: false },
           old: { ...variant, historic: true },
         },
       },
@@ -269,10 +275,11 @@ test('the filters keep the other choices and skip groups without a baseline', as
     await render(VariantComparison, { locale: 'en', catalog: data, id: 'x' }),
     /No results yet\./,
   );
-  assert.match(
-    await render(LanguageDetail, { locale: 'en', catalog: data, id: 'x' }),
-    /Historic variants: binary-trees · L · One/,
-  );
+  const detail = await render(LanguageDetail, { locale: 'en', catalog: data, id: 'x' });
+  assert.match(detail, /Historic variants: binary-trees · L · One/);
+  // Variants without a common runtime mode or core count name them in their rows.
+  assert.match(detail, />Median \(confidence interval\)<\/p>/);
+  assert.match(detail, />I 2\nAOT, cores: 2</);
 });
 
 test('DataTable shows status cells and row attributes', async () => {
@@ -293,15 +300,16 @@ test('DataTable shows status cells and row attributes', async () => {
 test('the results page lists every result with labels and hidden filters', async () => {
   assert.equal(Results.getStaticPaths().length, 2);
   for (const [locale, energy, status] of [
-    ['en', '12.4', 'preliminary'],
-    ['de', '12,4', 'vorläufig'],
+    ['en', '12.0', 'preliminary'],
+    ['de', '12,0', 'vorläufig'],
   ]) {
     const html = await render(Results.default, { locale });
-    assert.equal(html.match(/<tr[^>]*data-language=/g)?.length, 8);
+    assert.equal(html.match(/<tr[^>]*data-language=/g)?.length, 36);
     assert.match(html, /<form data-filters[^>]*hidden/);
-    assert.match(html, new RegExp(`>${energy}<`));
+    assert.match(html, new RegExp(`>${energy}\n`));
     assert.match(html, new RegExp(`>${status}<`));
     assert.match(html, /–/);
+    assert.match(html, />Language C</);
   }
 });
 
@@ -309,7 +317,6 @@ test('RunSpread places every run on a scale from zero', async () => {
   const row = {
     id: 'a',
     name: 'A',
-    extent: [4, 6],
     runs: [4, 5, 6],
     interval: [4.5, 5.5],
     median: 'median 5 J',
@@ -319,6 +326,8 @@ test('RunSpread places every run on a scale from zero', async () => {
   assert.equal(html.match(/<circle/g)?.length, 3);
   assert.match(html, /x1="40\.00%" x2="60\.00%"/);
   assert.match(html, /data-current/);
+  // The verdict compares the confidence intervals, not the range of the single runs.
+  assert.match(html, /data-low="4\.5" data-high="5\.5"/);
   const old = { ...row, status: { status: 'historic', label: 'historic' } };
   assert.doesNotMatch(
     await render(RunSpread, { rows: [old], end: 10, endLabel: '10 J' }),
@@ -329,12 +338,47 @@ test('RunSpread places every run on a scale from zero', async () => {
 test('the explorer lists every measured result with hidden controls', async () => {
   assert.equal(Explorer.getStaticPaths().length, 2);
   for (const [locale, median] of [
-    ['en', 'median 12.4 J'],
-    ['de', 'Median 12,4 J'],
+    ['en', 'median 12.0 J'],
+    ['de', 'Median 12,0 J'],
   ]) {
     const html = await render(Explorer.default, { locale });
-    assert.equal(html.match(/<li[^>]*data-entry=/g)?.length, 7);
+    assert.equal(html.match(/<li[^>]*data-entry=/g)?.length, 32);
     assert.match(html, /<form data-explorer[^>]*hidden/);
     assert.match(html, new RegExp(median ?? ''));
   }
+});
+
+test('the insights show four charts, each with its data as a table', async () => {
+  assert.equal(Insights.getStaticPaths().length, 2);
+  for (const [locale, title, energy] of [
+    ['en', '8 cores: faster, but not less energy', '18.6'],
+    ['de', '8 Kerne: schneller, aber nicht weniger Energie', '18,6'],
+  ]) {
+    const html = await render(Insights.default, { locale });
+    assert.equal(html.match(/<h2/g)?.length, 4);
+    assert.equal(html.match(/<table/g)?.length, 4);
+    assert.match(html, new RegExp(title ?? ''));
+    assert.match(html, new RegExp(`>${energy}<`));
+    assert.match(html, /<circle[\s\S]*<rect[\s\S]*<path/);
+    assert.doesNotMatch(html, /style="/);
+  }
+});
+
+test('a chart without a claim only names what it shows', async () => {
+  // Without intervals apart there is nothing to claim, and an outdated version gets no verdict.
+  const flat = structuredClone(catalog);
+  for (const result of flat.results) result.energyJoules = { median: 10, low: 9, high: 11 };
+  const same = await render(InsightCharts, { locale: 'en', catalog: flat });
+  assert.match(same, /Energy and run time by language/);
+  // The older version is outdated in the sample; only current results get a verdict.
+  assert.match(same, /Language A: energy by version/);
+  assert.match(same, />outdated</);
+
+  const both = structuredClone(flat);
+  for (const result of both.results) if (result.status === 'outdated') result.status = 'current';
+  const html = await render(InsightCharts, { locale: 'en', catalog: both });
+  assert.match(html, /no clear difference between versions/);
+
+  const empty = await render(InsightCharts, { locale: 'en', catalog: { ...catalog, results: [] } });
+  assert.match(empty, /No results yet\./);
 });

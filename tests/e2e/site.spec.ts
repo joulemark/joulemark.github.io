@@ -12,6 +12,8 @@ const pages = [
   '/de/languages/language-a/compare/',
   '/explorer/',
   '/de/explorer/',
+  '/insights/',
+  '/de/insights/',
   '/components/',
   '/de/components/',
 ];
@@ -109,8 +111,8 @@ test('the menu replaces the navigation on narrow screens', async ({ page, isMobi
   test.skip(!isMobile, 'narrow screens only');
   await page.goto('/');
   await page.locator('summary[aria-label="Menu"]').click();
-  await page.getByRole('link', { name: 'Components' }).click();
-  await expect(page).toHaveURL('/components/');
+  await page.locator('header').getByRole('link', { name: 'Insights' }).click();
+  await expect(page).toHaveURL('/insights/');
 });
 
 test('the navigation never wraps', async ({ page }) => {
@@ -131,11 +133,11 @@ test('filters narrow the results and are kept in the address', async ({ page }) 
   await page.getByRole('combobox', { name: 'Language' }).selectOption('language-b');
   await expect(page).toHaveURL('/results/?task=n-body&cores=1&language=language-b');
   await expect(groups).toHaveCount(1);
-  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveCount(2);
 
   await page.reload();
   await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('language-b');
-  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveCount(2);
 
   await page.getByRole('combobox', { name: 'Category' }).selectOption('practice');
   await expect(groups).toHaveCount(0);
@@ -146,26 +148,33 @@ test('unknown filter values in the address are dropped', async ({ page }) => {
   const seen = watch(page);
   await page.goto('/results/?task=%3Cimg%20src%3Dx%3E&cores=99&language=__proto__&ref=1');
   await expect(page).toHaveURL('/results/?ref=1');
-  await expect(page.locator('[data-group]:visible')).toHaveCount(3);
+  await expect(page.locator('[data-group]:visible')).toHaveCount(6);
   await expect(page.locator('main img')).toHaveCount(0);
   expect(seen.errors).toEqual([]);
 });
 
-const nBody = 'n-body.machine-1.1';
-const languageC = 'language-c/Toolchain C/2.7';
+const nBody = 'n-body.sample-machine.1';
+const languageC = 'language-c/Toolchain C/2.7/native';
+const outdated = 'language-a/Runtime One/1.2/JIT/workstation';
 
 test('the explorer does not present overlapping results as a win', async ({ page }) => {
   await page.goto('/explorer/');
   await expect(page).toHaveURL('/explorer/');
   const verdict = page.locator('[data-verdict]');
-  await expect(verdict).toContainText(
-    'Language B, Toolchain B 3.2 and Language C, Toolchain C 2.7 show no clear difference.',
-  );
-  await expect(verdict).toContainText(
-    'Language A, Toolchain A 1.0 used less energy than Language B, Toolchain B 3.2',
-  );
-  await expect(verdict).toContainText('Not every chosen result is current.');
   await expect(page.locator('li[data-entry]:visible')).toHaveCount(3);
+  await expect(verdict).toContainText(
+    'C, GCC 15.2, native and C, Clang 21.1, native show no clear difference.',
+  );
+  await expect(verdict).toContainText(
+    'C, GCC 15.2, native used less energy than Language A, Runtime One 1.3, AOT, GC: workstation: their confidence intervals do not overlap.',
+  );
+  await expect(verdict).not.toContainText('no verdict');
+
+  // A result that is not current gets no verdict in any of its pairs.
+  await page.getByRole('combobox', { name: /Series 3/ }).selectOption(outdated);
+  await expect(verdict.locator('p')).toHaveCount(3);
+  await expect(verdict.locator('p', { hasText: 'no verdict' })).toHaveCount(2);
+  await expect(verdict).not.toContainText('used less energy');
 });
 
 test('the explorer keeps the choice in the address', async ({ page }) => {
@@ -180,10 +189,12 @@ test('the explorer keeps the choice in the address', async ({ page }) => {
   await expect(page.locator('li[data-entry]:visible')).toHaveCount(2);
   await expect(page.locator('li[data-series="3"]:visible')).toContainText('Language C');
 
-  await page.getByRole('combobox', { name: /Task/ }).selectOption('json-transform.machine-1.1');
+  await page
+    .getByRole('combobox', { name: /Task/ })
+    .selectOption('json-transform.sample-machine.1');
   await expect(page).toHaveURL(/group=json-transform/);
   await expect(page.locator('[data-comparison]:visible')).toHaveCount(1);
-  await expect(page.locator('li[data-entry]:visible')).toHaveCount(2);
+  await expect(page.locator('li[data-entry]:visible')).toHaveCount(3);
 });
 
 test('unknown explorer values in the address are dropped', async ({ page }) => {
@@ -200,8 +211,8 @@ test.describe('without JavaScript', () => {
 
   test('the explorer shows every run of every group', async ({ page }) => {
     await page.goto('/explorer/');
-    await expect(page.locator('[data-comparison]:visible')).toHaveCount(3);
-    await expect(page.locator('li[data-entry]:visible')).toHaveCount(7);
+    await expect(page.locator('[data-comparison]:visible')).toHaveCount(6);
+    await expect(page.locator('li[data-entry]:visible')).toHaveCount(32);
     await expect(page.locator('[data-explorer]')).toBeHidden();
   });
 });
@@ -228,10 +239,16 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveURL('/languages/language-a/compare/n-body/s/sample-machine/aot/');
   });
 
+  test('the insights are complete', async ({ page }) => {
+    await page.goto('/insights/');
+    await expect(page.getByRole('img', { name: /Language A/ }).first()).toBeVisible();
+    await expect(page.locator('main table')).toHaveCount(4);
+  });
+
   test('the whole results table stays visible', async ({ page }) => {
     await page.goto('/results/?task=n-body');
-    await expect(page.locator('[data-group]:visible')).toHaveCount(3);
-    await expect(page.locator('tbody tr:visible')).toHaveCount(8);
+    await expect(page.locator('[data-group]:visible')).toHaveCount(6);
+    await expect(page.locator('tbody tr:visible')).toHaveCount(36);
     await expect(page.locator('[data-filters]')).toBeHidden();
   });
 

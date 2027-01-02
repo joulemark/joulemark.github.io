@@ -1,0 +1,103 @@
+---
+// One horizontal bar per result on a shared scale from zero, with its interval. Rows are named in
+// text and differ in marker shape and line style, not only in color.
+interface Props {
+  rows: {
+    name: string;
+    value: number;
+    interval: [number, number];
+    text: string;
+  }[];
+  /** Value at the right end of the scale. */
+  end: number;
+}
+const { rows, end } = Astro.props;
+const at = (value: number) => `${((100 * value) / end).toFixed(2)}%`;
+---
+
+<ul>
+  {rows.map((row, index) => (
+    <li class={`series-${(index % 3) + 1}`}>
+      <span>{row.name}</span>
+      <svg aria-hidden="true" width="100%" height="32">
+        <line class="bar" x1="0" x2={at(row.value)} y1="12" y2="12" />
+        <svg x={at(row.value)} y="12" overflow="visible">
+          {index % 3 === 0 && <circle r="6" />}
+          {index % 3 === 1 && <rect x="-6" y="-6" width="12" height="12" />}
+          {index % 3 === 2 && <path d="M0 -7L7 6H-7Z" />}
+        </svg>
+        <line class="interval" x1={at(row.interval[0])} x2={at(row.interval[1])} y1="26" y2="26" />
+      </svg>
+      <span class="value">{row.text}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    --series: var(--series-1);
+
+    display: grid;
+    grid-template-columns: minmax(0, 10rem) 1fr auto;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    color: var(--text);
+    font-size: 0.9375rem;
+  }
+
+  .series-2 {
+    --series: var(--series-2);
+
+    .bar {
+      stroke-dasharray: 6 4;
+    }
+  }
+
+  .series-3 {
+    --series: var(--series-3);
+
+    .bar {
+      stroke-dasharray: 2 3;
+    }
+  }
+
+  svg {
+    overflow: visible;
+  }
+
+  .bar {
+    stroke: var(--series);
+    stroke-width: 6;
+  }
+
+  .interval {
+    stroke: var(--text);
+    stroke-width: 2;
+  }
+
+  circle,
+  rect,
+  path {
+    fill: var(--series);
+  }
+
+  @media (width <= 40rem) {
+    li {
+      grid-template-columns: 1fr auto;
+    }
+
+    li > svg {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import sample from '../../src/data/results-sample.json';
+import { resultSet } from '../../src/lib/languages.ts';
 import { extent, parseResults, scaleEnd } from '../../src/lib/results.ts';
 
 const tasks = { 'n-body': 'original', 'json-transform': 'practice', odd: 'unknown' };
@@ -37,9 +37,8 @@ const dataset = (...results: unknown[]) => ({
 });
 
 test('the sample is invented and valid', () => {
-  const data = parseResults(sample, tasks);
-  assert.equal(data.illustrative, true);
-  assert.equal(data.groups.length, 3);
+  assert.equal(resultSet.illustrative, true);
+  assert.equal(resultSet.groups.length, 6);
 });
 
 test('only the same task, machine, and core count share a ranking', () => {
@@ -65,6 +64,21 @@ test('only the same task, machine, and core count share a ranking', () => {
   assert.equal(groups[0]?.entries[0]?.language, 'a');
 });
 
+test('historic results follow all others, whatever their energy', () => {
+  const old = { ...measured, version: '0', status: 'historic', energyJoules: 1, runs: [1] };
+  const { groups } = parseResults(
+    dataset({ ...old, energyInterval: [1, 1] }, { ...measured, runtimeMode: 'JIT' }),
+    tasks,
+  );
+  assert.deepEqual(
+    groups[0]?.entries.map((entry) => [entry.status, entry.runtimeMode]),
+    [
+      ['current', 'JIT'],
+      ['historic', undefined],
+    ],
+  );
+});
+
 test('unexpected data fails the build', () => {
   const invalid: unknown[] = [
     null,
@@ -81,6 +95,7 @@ test('unexpected data fails the build', () => {
     dataset({ ...measured, cores: 1.5 }),
     dataset({ ...measured, language: 'c' }),
     dataset({ ...measured, version: '' }),
+    dataset({ ...measured, gcMode: 1 }),
     dataset({ ...measured, status: 'final' }),
     dataset({ ...pending, energyJoules: 1 }),
     dataset(measured, measured),

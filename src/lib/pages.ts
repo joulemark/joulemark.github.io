@@ -11,6 +11,7 @@ export type PageId =
   | ''
   | 'results/'
   | 'explorer/'
+  | 'insights/'
   | 'tasks/'
   | `tasks/${TaskId}/`
   | 'languages/'
@@ -26,6 +27,7 @@ export const PAGES: readonly PageId[] = [
   '',
   'results/',
   'explorer/',
+  'insights/',
   'tasks/',
   ...TASK_IDS.map((id) => `tasks/${id}/` as const),
   'languages/',

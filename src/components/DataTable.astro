@@ -1,6 +1,6 @@
 ---
 import type { ComponentProps } from 'astro/types';
-// The first column names the row. Other columns are right-aligned.
+// The first column names the row. Other columns are right-aligned. Line breaks in a cell are kept.
 import StatusLabel from './StatusLabel.astro';
 
 type Cell = string | ComponentProps<typeof StatusLabel>;
@@ -56,7 +56,9 @@ const { caption, columns, rows, rowData = [] } = Astro.props;
     border-bottom: 1px solid var(--line);
     color: var(--text);
     text-align: right;
-    white-space: nowrap;
+
+    /* Cells break only where their text has a line break. */
+    white-space: pre;
   }
 
   th:first-child {
