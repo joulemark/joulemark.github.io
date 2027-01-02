@@ -1,0 +1,12 @@
+{
+  "source": {
+    "publisher": "European Environment Agency",
+    "title": "Greenhouse gas emission intensity of electricity generation",
+    "url": "https://www.eea.europa.eu/en/analysis/indicators/greenhouse-gas-emission-intensity-of-1/greenhouse-gas-emission-intensity-of-electricity-generation",
+    "retrieved": "2027-01-02"
+  },
+  "factors": [
+    { "region": "eu", "year": 2025, "gramsPerKwh": 178, "earlyEstimate": true },
+    { "region": "de", "year": 2025, "gramsPerKwh": 291, "earlyEstimate": true }
+  ]
+}

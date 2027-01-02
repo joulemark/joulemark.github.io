@@ -12,6 +12,7 @@ Website that presents the Joulemark results.
   `maintenance` (`project` languages stay complete, `community` languages may fall behind),
   `released` (listed in the language menu; set from 90 % translated and kept), and `direction`
 - Invented sample data in `src/data/sample.json`, marked as illustrative
+- CO₂ emission factors with region, year, and official source in `src/data/co2-factors.json`
 
 ## Does not contain
 

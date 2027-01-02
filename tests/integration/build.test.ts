@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { test } from 'vitest';
+import factors from '../../src/data/co2-factors.json';
 import { PAGES } from '../../src/lib/pages.ts';
 import { SITE, SUPPORT } from '../../src/lib/site.ts';
 
@@ -56,7 +57,9 @@ for (const { file, html } of pages) {
     // Canonical and language links are absolute; check them like local ones.
     for (const href of attributes(html, 'href')) {
       const link = href.startsWith(`${SITE}/`) ? href.slice(SITE.length) : href;
+      // External links: the organization and the cited source of the emission factors.
       if (link.startsWith('#') || link.startsWith('https://github.com/')) continue;
+      if (link === factors.source.url) continue;
       assert.match(link, /^\/(?!\/)/, link);
       const target = join('dist', link.endsWith('/') ? `${link}index.html` : link);
       assert.ok(existsSync(target), `${link} is missing`);
