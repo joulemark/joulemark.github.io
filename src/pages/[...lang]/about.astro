@@ -3,6 +3,7 @@ import ActionLink from '../../components/ActionLink.astro';
 import Card from '../../components/Card.astro';
 import CardGrid from '../../components/CardGrid.astro';
 import PageIntro from '../../components/PageIntro.astro';
+import Steps from '../../components/Steps.astro';
 import { localeStaticPaths, translator } from '../../i18n/index.ts';
 import { pageText } from '../../i18n/pages.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -13,6 +14,10 @@ export const getStaticPaths = localeStaticPaths;
 
 const { locale } = Astro.props;
 const t = translator(locale);
+const [joinBefore, joinAfter] = t('about.join.text').split('{link}');
+const transparency = (['code', 'variants', 'data', 'uncertainty', 'repeat'] as const).map((item) =>
+  t(`about.transparency.${item}`),
+);
 ---
 
 <BaseLayout locale={locale} {...pageText(locale, 'about/')} page="about/">
@@ -20,6 +25,20 @@ const t = translator(locale);
   <CardGrid>
     <Card title={t('about.why')}>
       <p>{t('about.why.text')}</p>
+    </Card>
+    <Card title={t('about.base')}>
+      <p>{t('about.base.text')}</p>
+    </Card>
+    <Card title={t('about.transparency')}>
+      <Steps items={transparency} />
+      <p>{t('about.transparency.status')}</p>
+    </Card>
+    <Card title={t('about.join')}>
+      <p>
+        {joinBefore}
+        <a href="https://github.com/joulemark">{t('about.join.link')}</a>
+        {joinAfter}
+      </p>
     </Card>
     <Card title={t('about.who')}>
       <p>{t('about.who.text')}</p>
