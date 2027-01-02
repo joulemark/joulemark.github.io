@@ -255,7 +255,7 @@
   "language.reference.rule": "C compiled with GCC is 1.00, for the same task, input size, and machine.",
   "nav.explorer": "Explorer",
   "explorer.title": "Compare up to three",
-  "explorer.lead": "Every run of up to three results with the same task, machine, and core count. Where runs or confidence intervals overlap, there is no clear difference.",
+  "explorer.lead": "Every run of up to three results with the same task, machine, and core count. Where confidence intervals overlap, there is no clear difference.",
   "explorer.controls": "Choose what to compare",
   "explorer.group": "Task, machine, and cores",
   "explorer.series1": "Series 1 (circle, solid)",
@@ -267,8 +267,8 @@
   "explorer.range": "{name}: runs from {low} to {high} joules",
   "explorer.table": "Single runs",
   "explorer.runs": "Runs (J)",
-  "explorer.lower": "{a} used less energy than {b}: their runs and intervals do not overlap.",
+  "explorer.lower": "{a} used less energy than {b}: their confidence intervals do not overlap.",
   "explorer.same": "{a} and {b} show no clear difference.",
   "explorer.few": "Choose at least two results to compare.",
-  "explorer.caveat": "Not every chosen result is current. See the labels."
+  "explorer.unrated": "{a} and {b}: no verdict, because not both results are current. See the labels."
 }

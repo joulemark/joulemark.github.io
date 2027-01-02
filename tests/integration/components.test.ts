@@ -307,7 +307,6 @@ test('RunSpread places every run on a scale from zero', async () => {
   const row = {
     id: 'a',
     name: 'A',
-    extent: [4, 6],
     runs: [4, 5, 6],
     interval: [4.5, 5.5],
     median: 'median 5 J',
@@ -317,6 +316,8 @@ test('RunSpread places every run on a scale from zero', async () => {
   assert.equal(html.match(/<circle/g)?.length, 3);
   assert.match(html, /x1="40\.00%" x2="60\.00%"/);
   assert.match(html, /data-current/);
+  // The verdict compares the confidence intervals, not the range of the single runs.
+  assert.match(html, /data-low="4\.5" data-high="5\.5"/);
   const old = { ...row, status: { status: 'historic', label: 'historic' } };
   assert.doesNotMatch(
     await render(RunSpread, { rows: [old], end: 10, endLabel: '10 J' }),

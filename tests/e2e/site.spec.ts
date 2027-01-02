@@ -151,16 +151,20 @@ test('the explorer does not present overlapping results as a win', async ({ page
   await page.goto('/explorer/');
   await expect(page).toHaveURL('/explorer/');
   const verdict = page.locator('[data-verdict]');
+  await expect(page.locator('li[data-entry]:visible')).toHaveCount(3);
   await expect(verdict).toContainText(
     'C, GCC 15.2, native and C, Clang 21.1, native show no clear difference.',
   );
   await expect(verdict).toContainText(
-    'C, GCC 15.2, native used less energy than Language A, Runtime One 1.3, AOT, GC: workstation',
+    'C, GCC 15.2, native used less energy than Language A, Runtime One 1.3, AOT, GC: workstation: their confidence intervals do not overlap.',
   );
-  await expect(verdict).not.toContainText('Not every chosen result is current.');
-  await expect(page.locator('li[data-entry]:visible')).toHaveCount(3);
+  await expect(verdict).not.toContainText('no verdict');
+
+  // A result that is not current gets no verdict in any of its pairs.
   await page.getByRole('combobox', { name: /Series 3/ }).selectOption(outdated);
-  await expect(verdict).toContainText('Not every chosen result is current.');
+  await expect(verdict.locator('p')).toHaveCount(3);
+  await expect(verdict.locator('p', { hasText: 'no verdict' })).toHaveCount(2);
+  await expect(verdict).not.toContainText('used less energy');
 });
 
 test('the explorer keeps the choice in the address', async ({ page }) => {

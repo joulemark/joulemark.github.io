@@ -255,7 +255,7 @@
   "language.reference.rule": "C, übersetzt mit GCC, ist 1,00, jeweils für denselben Task, dieselbe Eingabegröße und Maschine.",
   "nav.explorer": "Explorer",
   "explorer.title": "Bis zu drei vergleichen",
-  "explorer.lead": "Jeder Lauf von bis zu drei Ergebnissen mit gleichem Task, gleicher Maschine und Kernzahl. Wo sich Läufe oder Konfidenzintervalle überlappen, gibt es keinen klaren Unterschied.",
+  "explorer.lead": "Jeder Lauf von bis zu drei Ergebnissen mit gleichem Task, gleicher Maschine und Kernzahl. Wo sich Konfidenzintervalle überlappen, gibt es keinen klaren Unterschied.",
   "explorer.controls": "Wähle, was du vergleichen willst",
   "explorer.group": "Task, Maschine und Kerne",
   "explorer.series1": "Reihe 1 (Kreis, durchgezogen)",
@@ -267,8 +267,8 @@
   "explorer.range": "{name}: Läufe von {low} bis {high} Joule",
   "explorer.table": "Einzelne Läufe",
   "explorer.runs": "Läufe (J)",
-  "explorer.lower": "{a} hat weniger Energie verbraucht als {b}: Läufe und Intervalle überlappen sich nicht.",
+  "explorer.lower": "{a} hat weniger Energie verbraucht als {b}: Die Konfidenzintervalle überlappen sich nicht.",
   "explorer.same": "{a} und {b} zeigen keinen klaren Unterschied.",
   "explorer.few": "Wähle mindestens zwei Ergebnisse zum Vergleichen.",
-  "explorer.caveat": "Nicht jedes gewählte Ergebnis ist aktuell. Beachte die Kennzeichnungen."
+  "explorer.unrated": "{a} und {b}: keine Aussage, weil nicht beide Ergebnisse aktuell sind. Siehe die Kennzeichnungen."
 }

@@ -1,4 +1,4 @@
-import { extent, scaleEnd } from './results.ts';
+import { scaleEnd } from './results.ts';
 import type { Entry, Group, Measurement, ResultSet } from './results.ts';
 import type { Status } from './results.ts';
 
@@ -6,7 +6,6 @@ export interface ComparisonRow {
   id: string;
   name: string;
   status: Status;
-  extent: [number, number];
   measurement: Measurement;
 }
 
@@ -32,7 +31,7 @@ export function comparisons(
       if (!measurement || status === 'historic') return [];
       const id = [language, implementation, version, runtimeMode, gcMode].filter(Boolean).join('/');
       const name = `${languages[language] ?? language}, ${describe(entry)}`;
-      return [{ id, name, status, extent: extent(measurement), measurement }];
+      return [{ id, name, status, measurement }];
     });
     if (rows.length === 0) return [];
     const id = `${group.task}.${group.machineId}.${group.cores}`;
