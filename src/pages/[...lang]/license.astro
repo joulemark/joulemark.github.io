@@ -4,6 +4,7 @@ import DataTable from '../../components/DataTable.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import Steps from '../../components/Steps.astro';
 import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import { pageText } from '../../i18n/pages.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export const getStaticPaths = localeStaticPaths;
@@ -12,12 +13,7 @@ const { locale } = Astro.props;
 const t = translator(locale);
 ---
 
-<BaseLayout
-  locale={locale}
-  description={t('license.lead')}
-  title={t('license.title')}
-  page="license/"
->
+<BaseLayout locale={locale} {...pageText(locale, 'license/')} page="license/">
   <PageIntro title={t('license.title')} lead={t('license.lead')} />
   <Card title={t('license.overview')}>
     <DataTable
