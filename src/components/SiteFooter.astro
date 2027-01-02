@@ -5,6 +5,7 @@ import { localePath } from '../lib/i18n-core.ts';
 import type { PageId } from '../lib/pages.ts';
 import { SUPPORT } from '../lib/site.ts';
 import GitHubLink from './GitHubLink.astro';
+import Icon from './Icon.astro';
 
 interface Props {
   locale: string;
@@ -14,6 +15,7 @@ const t = translator(locale);
 const links: { page: PageId; label: MessageKey }[] = [
   { page: 'about/', label: 'nav.about' },
   { page: 'license/', label: 'nav.license' },
+  { page: 'components/', label: 'nav.components' },
 ];
 if (SUPPORT) links.push({ page: 'support/', label: 'nav.support' });
 ---
@@ -22,6 +24,10 @@ if (SUPPORT) links.push({ page: 'support/', label: 'nav.support' });
   {links.map(({ page, label }) => (
     <a href={localePath(locale, page)}>{t(label)}</a>
   ))}
+  <a class="languages" href={localePath(locale, 'languages/')}>
+    <Icon name="globe" />
+    {t('nav.languages')}
+  </a>
   <a href={feedPath(locale)}>{t('feed.link')}</a>
   <GitHubLink label={t('footer.github')} />
 </footer>
@@ -40,5 +46,9 @@ if (SUPPORT) links.push({ page: 'support/', label: 'nav.support' });
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+  }
+
+  .languages {
+    gap: 0.5rem;
   }
 </style>

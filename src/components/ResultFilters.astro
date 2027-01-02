@@ -1,0 +1,53 @@
+---
+// Hidden until public/filters.js runs, because the controls do nothing without it.
+interface Props {
+  label: string;
+  all: string;
+  filters: { name: string; label: string; options: { value: string; label: string }[] }[];
+}
+const { label, all, filters } = Astro.props;
+---
+
+<form data-filters aria-label={label} autocomplete="off" hidden>
+  {filters.map((filter) => (
+    <label>
+      {filter.label}
+      <select name={filter.name}>
+        <option value="">{all}</option>
+        {filter.options.map((option) => (
+          <option value={option.value}>{option.label}</option>
+        ))}
+      </select>
+    </label>
+  ))}
+</form>
+
+<style>
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  form[hidden] {
+    display: none;
+  }
+
+  label {
+    display: flex;
+    flex: 1 1 10rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  select {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font: inherit;
+  }
+</style>

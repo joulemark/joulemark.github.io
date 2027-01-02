@@ -2,11 +2,13 @@
 // Status is always text, never color alone.
 interface Props {
   status: 'preliminary' | 'pending' | 'outdated' | 'unsupported' | 'historic';
+  /** Translated text; the status itself by default. */
+  label?: string;
 }
-const { status } = Astro.props;
+const { status, label = status } = Astro.props;
 ---
 
-<span class:list={{ open: status === 'preliminary' || status === 'pending' }}>{status}</span>
+<span class:list={{ open: status === 'preliminary' || status === 'pending' }}>{label}</span>
 
 <style>
   span {

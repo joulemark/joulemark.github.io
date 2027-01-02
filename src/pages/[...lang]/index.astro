@@ -1,22 +1,33 @@
 ---
+import Co2Estimate from '../../components/Co2Estimate.astro';
+import Card from '../../components/Card.astro';
 import FactorComparison from '../../components/FactorComparison.astro';
+import LinkList from '../../components/LinkList.astro';
 import Notice from '../../components/Notice.astro';
-import PageIntro from '../../components/PageIntro.astro';
-import sample from '../../data/sample.json';
 import { localeStaticPaths, translator } from '../../i18n/index.ts';
 import { pageText } from '../../i18n/pages.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { parseDataset } from '../../lib/factors.ts';
+import { localePath } from '../../lib/i18n-core.ts';
+import { catalog, dataset as data, LANGUAGE_IDS } from '../../lib/languages.ts';
+import { languageName } from '../../lib/variants.ts';
 
 export const getStaticPaths = localeStaticPaths;
 
 const { locale } = Astro.props;
 const t = translator(locale);
-const data = parseDataset(sample);
 ---
 
 <BaseLayout locale={locale} {...pageText(locale, '')} page="">
   {data.illustrative && <Notice>{t('notice.sample')}</Notice>}
-  <PageIntro title={t('home.title')} lead={t('home.lead')} />
   <FactorComparison locale={locale} data={data} />
+  <Co2Estimate locale={locale} data={data} />
+  <Card title={t('home.languages.title')} scope={t('home.languages.scope')}>
+    <LinkList
+      label={t('table.language')}
+      items={LANGUAGE_IDS.map((id) => ({
+        label: languageName(catalog, id),
+        href: localePath(locale, `languages/${id}/`),
+      }))}
+    />
+  </Card>
 </BaseLayout>

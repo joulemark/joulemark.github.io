@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { factors, parseDataset, type Dataset } from '../../src/lib/factors.ts';
 
@@ -57,11 +56,6 @@ test('rejects invalid data', () => {
   assert.throws(() =>
     parseDataset({ ...data, results: [result('one', 'c', 1), result('one', 'c', 2)] }),
   );
-});
-
-test('accepts the sample data and it is marked as illustrative', () => {
-  const sample = JSON.parse(readFileSync('src/data/sample.json', 'utf8'));
-  assert.equal(parseDataset(sample).illustrative, true);
 });
 
 test('names what is wrong with a dataset', () => {

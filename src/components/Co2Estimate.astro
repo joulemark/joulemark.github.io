@@ -1,0 +1,64 @@
+---
+// CO₂ derived from energy for a fixed workload. Energy stays the primary value.
+import input from '../data/co2-factors.json';
+import { translator } from '../i18n/index.ts';
+import { co2Grams, kilowattHours, parseEmissionData, RUNS } from '../lib/co2.ts';
+import type { Dataset } from '../lib/factors.ts';
+import Card from './Card.astro';
+import DataTable from './DataTable.astro';
+import Tabs from './Tabs.astro';
+
+interface Props {
+  locale: string;
+  data: Dataset;
+}
+const { locale, data } = Astro.props;
+const t = translator(locale);
+const { source, factor } = parseEmissionData(input);
+const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 });
+const integer = new Intl.NumberFormat(locale);
+const tasks = Object.keys(data.tasks).map((id) => ({
+  id,
+  label: id,
+  results: data.results
+    .filter((result) => result.task === id)
+    .toSorted((a, b) => a.energyJoules - b.energyJoules),
+}));
+---
+
+<Card title={t('co2.title')} scope={`${t('co2.scope')} ${integer.format(RUNS)}.`}>
+  <p>
+    {t('co2.factor')} {integer.format(factor.gramsPerKwh)} g CO₂e/kWh, {t('co2.region.eu')},{' '}
+    {factor.year}.
+  </p>
+  <Tabs name="co2-task" label={t('category.label')} items={tasks}>
+    {tasks.map((task) => (
+      <div slot={task.id}>
+        <DataTable
+          caption={`${t('co2.title')}: ${task.id}, ${t('co2.region.eu')}`}
+          columns={[t('table.language'), t('co2.energy'), t('co2.grams')]}
+          rows={task.results.map((result) => [
+            data.languages[result.language] ?? result.language,
+            number.format(kilowattHours(result.energyJoules * RUNS)),
+            number.format(co2Grams(result.energyJoules * RUNS, factor.gramsPerKwh)),
+          ])}
+        />
+      </div>
+    ))}
+  </Tabs>
+  <p class="note">
+    {t('co2.method')} {t('co2.source')}{' '}
+    <a href={source.url}>
+      {source.publisher}: {source.title}
+    </a>
+    .
+  </p>
+</Card>
+
+<style>
+  .note {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+</style>

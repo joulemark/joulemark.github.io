@@ -13,7 +13,7 @@ interface Page {
 
 function pageType(page: PageId) {
   if (page === 'method/' || /^tasks\/./.test(page)) return 'TechArticle';
-  if (page === 'tasks/') return 'CollectionPage';
+  if (page === 'tasks/' || page === 'languages/') return 'CollectionPage';
   return page === 'about/' ? 'AboutPage' : 'WebPage';
 }
 
