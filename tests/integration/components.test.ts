@@ -7,6 +7,7 @@ import Card from '../../src/components/Card.astro';
 import Co2Estimate from '../../src/components/Co2Estimate.astro';
 import DataTable from '../../src/components/DataTable.astro';
 import FactorComparison from '../../src/components/FactorComparison.astro';
+import Hero from '../../src/components/Hero.astro';
 import LanguageMenu from '../../src/components/LanguageMenu.astro';
 import NavLinks from '../../src/components/NavLinks.astro';
 import PageIntro from '../../src/components/PageIntro.astro';
@@ -188,6 +189,13 @@ test('the CO₂ estimate names factor, region, year, and source', async () => {
   assert.match(html, /href="https:\/\/www\.eea\.europa\.eu\//);
   // 36 J per run, a million runs: 10 kWh.
   assert.match(html, />10<\/td>\s*<td[^>]*>1,830</);
+});
+
+test('the hero links the results and the method and shows real commands', async () => {
+  const html = await render(Hero, { locale: 'de' });
+  assert.match(html, /href="\/de\/results\/"/);
+  assert.match(html, /href="\/de\/method\/"/);
+  assert.match(html, /just validate n-body/);
 });
 
 test('the language pages list all variants and keep historic ones apart', async () => {
