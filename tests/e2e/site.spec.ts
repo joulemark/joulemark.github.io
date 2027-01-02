@@ -10,6 +10,8 @@ const pages = [
   '/languages/',
   '/languages/language-a/',
   '/de/languages/language-a/compare/',
+  '/explorer/',
+  '/de/explorer/',
   '/components/',
   '/de/components/',
 ];
@@ -139,6 +141,61 @@ test('unknown filter values in the address are dropped', async ({ page }) => {
   await expect(page.locator('[data-group]:visible')).toHaveCount(3);
   await expect(page.locator('main img')).toHaveCount(0);
   expect(seen.errors).toEqual([]);
+});
+
+const nBody = 'n-body.machine-1.1';
+const languageC = 'language-c/Toolchain C/2.7';
+
+test('the explorer does not present overlapping results as a win', async ({ page }) => {
+  await page.goto('/explorer/');
+  await expect(page).toHaveURL('/explorer/');
+  const verdict = page.locator('[data-verdict]');
+  await expect(verdict).toContainText(
+    'Language B, Toolchain B 3.2 and Language C, Toolchain C 2.7 show no clear difference.',
+  );
+  await expect(verdict).toContainText(
+    'Language A, Toolchain A 1.0 used less energy than Language B, Toolchain B 3.2',
+  );
+  await expect(verdict).toContainText('Not every chosen result is current.');
+  await expect(page.locator('li[data-entry]:visible')).toHaveCount(3);
+});
+
+test('the explorer keeps the choice in the address', async ({ page }) => {
+  await page.goto('/explorer/');
+  await page.getByRole('combobox', { name: /Series 2/ }).selectOption('');
+  await page.getByRole('combobox', { name: /Series 3/ }).selectOption('');
+  await expect(page.locator('[data-verdict]')).toHaveText(/at least two/);
+  await page.getByRole('combobox', { name: /Series 3/ }).selectOption(languageC);
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: /Series 2/ })).toHaveValue('');
+  await expect(page.getByRole('combobox', { name: /Series 3/ })).toHaveValue(languageC);
+  await expect(page.locator('li[data-entry]:visible')).toHaveCount(2);
+  await expect(page.locator('li[data-series="3"]:visible')).toContainText('Language C');
+
+  await page.getByRole('combobox', { name: /Task/ }).selectOption('json-transform.machine-1.1');
+  await expect(page).toHaveURL(/group=json-transform/);
+  await expect(page.locator('[data-comparison]:visible')).toHaveCount(1);
+  await expect(page.locator('li[data-entry]:visible')).toHaveCount(2);
+});
+
+test('unknown explorer values in the address are dropped', async ({ page }) => {
+  const seen = watch(page);
+  await page.goto('/explorer/?group=__proto__&s1=%3Cimg%20src%3Dx%3E&ref=1');
+  await expect(page).toHaveURL(`/explorer/?group=${nBody}&ref=1`);
+  await expect(page.locator('main img')).toHaveCount(0);
+  await expect(page.locator('[data-verdict]')).toHaveText(/at least two/);
+  expect(seen.errors).toEqual([]);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the explorer shows every run of every group', async ({ page }) => {
+    await page.goto('/explorer/');
+    await expect(page.locator('[data-comparison]:visible')).toHaveCount(3);
+    await expect(page.locator('li[data-entry]:visible')).toHaveCount(7);
+    await expect(page.locator('[data-explorer]')).toBeHidden();
+  });
 });
 
 test.describe('without JavaScript', () => {

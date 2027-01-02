@@ -10,6 +10,7 @@ import { statePath, states } from './variants.ts';
 export type PageId =
   | ''
   | 'results/'
+  | 'explorer/'
   | 'tasks/'
   | `tasks/${TaskId}/`
   | 'languages/'
@@ -24,6 +25,7 @@ export type PageId =
 export const PAGES: readonly PageId[] = [
   '',
   'results/',
+  'explorer/',
   'tasks/',
   ...TASK_IDS.map((id) => `tasks/${id}/` as const),
   'languages/',

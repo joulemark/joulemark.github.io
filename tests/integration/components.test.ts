@@ -32,6 +32,8 @@ import VariantComparison from '../../src/components/VariantComparison.astro';
 import { catalog, LANGUAGE_IDS } from '../../src/lib/languages.ts';
 import { states, type Catalog } from '../../src/lib/variants.ts';
 import * as Results from '../../src/pages/[...lang]/results.astro';
+import * as Explorer from '../../src/pages/[...lang]/explorer.astro';
+import RunSpread from '../../src/components/RunSpread.astro';
 import type { Dataset } from '../../src/lib/factors.ts';
 
 let container: AstroContainer;
@@ -292,5 +294,39 @@ test('the results page lists every result with labels and hidden filters', async
     assert.match(html, new RegExp(`>${energy}<`));
     assert.match(html, new RegExp(`>${status}<`));
     assert.match(html, /–/);
+  }
+});
+
+test('RunSpread places every run on a scale from zero', async () => {
+  const row = {
+    id: 'a',
+    name: 'A',
+    extent: [4, 6],
+    runs: [4, 5, 6],
+    interval: [4.5, 5.5],
+    median: 'median 5 J',
+    description: 'A: runs from 4 to 6',
+  };
+  const html = await render(RunSpread, { rows: [row], end: 10, endLabel: '10 J' });
+  assert.equal(html.match(/<circle/g)?.length, 3);
+  assert.match(html, /x1="40\.00%" x2="60\.00%"/);
+  assert.match(html, /data-current/);
+  const old = { ...row, status: { status: 'historic', label: 'historic' } };
+  assert.doesNotMatch(
+    await render(RunSpread, { rows: [old], end: 10, endLabel: '10 J' }),
+    /data-current/,
+  );
+});
+
+test('the explorer lists every measured result with hidden controls', async () => {
+  assert.equal(Explorer.getStaticPaths().length, 2);
+  for (const [locale, median] of [
+    ['en', 'median 12.4 J'],
+    ['de', 'Median 12,4 J'],
+  ]) {
+    const html = await render(Explorer.default, { locale });
+    assert.equal(html.match(/<li[^>]*data-entry=/g)?.length, 7);
+    assert.match(html, /<form data-explorer[^>]*hidden/);
+    assert.match(html, new RegExp(median ?? ''));
   }
 });
