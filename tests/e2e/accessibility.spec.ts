@@ -18,6 +18,9 @@ const outside = (page: Page) =>
     const width = document.documentElement.clientWidth;
     const found = [...document.body.querySelectorAll('*')]
       .filter((element) => !element.closest('[tabindex="0"], .skip, .visually-hidden'))
+      // Inside an SVG only the outer element counts: Firefox reports boxes for nested <svg>
+      // markers that are far wider than what they paint.
+      .filter((element) => !element.parentElement?.closest('svg'))
       // The content of a closed menu is not shown.
       .filter((element) => element.checkVisibility())
       .filter((element) => {
