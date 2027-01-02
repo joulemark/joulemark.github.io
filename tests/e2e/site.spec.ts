@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage.ts';
 
-const pages = ['/', '/de/', '/components/', '/de/components/'];
+const pages = ['/', '/de/', '/results/', '/de/results/', '/components/', '/de/components/'];
 
 /** Collects console errors, which include Content Security Policy violations. */
 function watch(page: Page) {
@@ -94,7 +94,7 @@ test('the menu replaces the navigation on narrow screens', async ({ page, isMobi
 });
 
 test('the navigation never wraps', async ({ page }) => {
-  for (const width of [390, 760, 961, 1100]) {
+  for (const width of [390, 760, 961, 1089, 1100]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/de/');
     const header = await page.locator('header').boundingBox();
@@ -102,8 +102,44 @@ test('the navigation never wraps', async ({ page }) => {
   }
 });
 
+test('filters narrow the results and are kept in the address', async ({ page }) => {
+  await page.goto('/results/');
+  const groups = page.locator('[data-group]:visible');
+  const rows = page.locator('[data-group]:visible tbody tr:visible');
+  await page.getByRole('combobox', { name: 'Task' }).selectOption('n-body');
+  await page.getByRole('combobox', { name: 'Cores' }).selectOption('1');
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('language-b');
+  await expect(page).toHaveURL('/results/?task=n-body&cores=1&language=language-b');
+  await expect(groups).toHaveCount(1);
+  await expect(rows).toHaveCount(1);
+
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('language-b');
+  await expect(rows).toHaveCount(1);
+
+  await page.getByRole('combobox', { name: 'Category' }).selectOption('practice');
+  await expect(groups).toHaveCount(0);
+  await expect(page.getByText('No results match these filters.')).toBeVisible();
+});
+
+test('unknown filter values in the address are dropped', async ({ page }) => {
+  const seen = watch(page);
+  await page.goto('/results/?task=%3Cimg%20src%3Dx%3E&cores=99&language=__proto__&ref=1');
+  await expect(page).toHaveURL('/results/?ref=1');
+  await expect(page.locator('[data-group]:visible')).toHaveCount(3);
+  await expect(page.locator('main img')).toHaveCount(0);
+  expect(seen.errors).toEqual([]);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('the whole results table stays visible', async ({ page }) => {
+    await page.goto('/results/?task=n-body');
+    await expect(page.locator('[data-group]:visible')).toHaveCount(3);
+    await expect(page.locator('tbody tr:visible')).toHaveCount(8);
+    await expect(page.locator('[data-filters]')).toBeHidden();
+  });
 
   test('the comparison can still be switched', async ({ page }) => {
     await page.goto('/');

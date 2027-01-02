@@ -7,6 +7,7 @@ import { TASK_IDS, type TaskId } from './tasks.ts';
  */
 export type PageId =
   | ''
+  | 'results/'
   | 'tasks/'
   | `tasks/${TaskId}/`
   | 'method/'
@@ -17,6 +18,7 @@ export type PageId =
   | 'components/';
 export const PAGES: readonly PageId[] = [
   '',
+  'results/',
   'tasks/',
   ...TASK_IDS.map((id) => `tasks/${id}/` as const),
   'method/',

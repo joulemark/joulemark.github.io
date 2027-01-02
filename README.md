@@ -11,7 +11,8 @@ Website that presents the Joulemark results.
 - One JSON file per language in `src/i18n/`. Its `$meta` block sets the native `name`,
   `maintenance` (`project` languages stay complete, `community` languages may fall behind),
   `released` (listed in the language menu; set from 90 % translated and kept), and `direction`
-- Invented sample data in `src/data/sample.json`, marked as illustrative
+- Invented sample data in `src/data/sample.json` (start page) and `src/data/results-sample.json`
+  (results table), marked as illustrative and validated at build time
 - The state of the public language repositories in `src/data/open-languages.json`, with the check date
 
 ## Does not contain
@@ -32,7 +33,7 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
 
 ## Status
 
-The start page, the task pages, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparison uses invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list. Each site language has an RSS feed (`feed.xml` below its root), without entries until something is released; set `PREVIEW` in `src/lib/site.ts` to `false` at launch. There are no published results.
+The start page, the results table with filters kept in the address, the task pages, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparison and the results table use invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list. Each site language has an RSS feed (`feed.xml` below its root), without entries until something is released; set `PREVIEW` in `src/lib/site.ts` to `false` at launch; `robots.txt` then also states that all AI crawlers are allowed. Pages carry schema.org JSON-LD, and each language has an `llms.txt` generated from the page list. There are no published results.
 
 ## Funding
 

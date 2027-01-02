@@ -9,8 +9,9 @@ import DataTable from './DataTable.astro';
 
 interface Props {
   locale: string;
+  languages?: typeof data.languages;
 }
-const { locale } = Astro.props;
+const { locale, languages = data.languages } = Astro.props;
 const t = translator(locale);
 const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
   new Date(data.checked),
@@ -22,7 +23,7 @@ const list = (ids: string[]) => ids.join(', ') || '–';
   <DataTable
     caption={t('contribute.open')}
     columns={[t('table.language'), t('contribute.open.done'), t('contribute.open.missing')]}
-    rows={data.languages.map(({ name, tasks }) => [
+    rows={languages.map(({ name, tasks }) => [
       name,
       list(tasks),
       list(TASK_IDS.filter((id) => !tasks.includes(id))),
@@ -30,7 +31,7 @@ const list = (ids: string[]) => ids.join(', ') || '–';
   />
   <p>{t('contribute.open.other')}</p>
   <div class="links">
-    {data.languages.map(({ repository }) => (
+    {languages.map(({ repository }) => (
       <ActionLink href={`https://github.com/joulemark/${repository}`}>{repository}</ActionLink>
     ))}
   </div>
