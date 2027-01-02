@@ -4,3 +4,5 @@ dist/
 test-results/
 playwright-report/
 coverage/
+# Written from joulemark/samples by `pnpm run tasks`
+src/data/tasks.json

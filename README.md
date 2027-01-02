@@ -19,6 +19,10 @@ Website that presents the Joulemark results.
 - The EU-27 CO₂ emission factor with its year and official source in `src/data/co2-factors.json`
 - The state of the public language repositories in `src/data/open-languages.json`, with the check date
 
+- The task facts (version, category, constants, starting values, sizes, checks, expected output),
+  written to the uncommitted `src/data/tasks.json` from `samples` at the commit in
+  `src/data/samples-pin.json`, the only place of the pin. Explanatory texts are the site's own, in
+  `src/i18n/`
 - Brand files from brand export 0.1.0 (design "Terminal"): colors in `src/styles/tokens.json`,
   self-hosted JetBrains Mono, logo lockups, favicons, touch icon, and social preview. Copies; do not
   edit them here. No third-party requests.
@@ -30,7 +34,8 @@ Website that presents the Joulemark results.
 
 ## Usage
 
-Requires Node (version in `.node-version`), pnpm (version in `package.json`), and `just`.
+Requires Node (version in `.node-version`), pnpm (version in `package.json`), `just`, and Git.
+The first build needs network access to fetch `samples`.
 
 - `just install` installs the pinned dependencies and the test browsers.
 - `just test` runs language, unit, integration, end-to-end, and page weight tests. CI fails below 90 % coverage:
@@ -44,6 +49,10 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
   for sideways overflow at 320 px, also with wider text spacing.
   The point charts are also checked for overlapping labels, which `src/lib/chart-labels.ts` places at
   build time.
+- `pnpm run tasks` writes the task facts; `dev`, `build`, `check`, and the tests run it first. Git
+  fetches the pinned commit once into `node_modules/.cache/`, so later runs work offline. The build
+  fails on a task definition with unexpected content, and when the tasks there differ from
+  `src/lib/task-ids.ts`. To update, change the pin and review the texts of the tasks.
 - `just dev` starts the development server.
 - `just ci` checks, tests, and builds the site.
 

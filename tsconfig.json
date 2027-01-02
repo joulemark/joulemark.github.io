@@ -4,6 +4,7 @@
   "include": [
     ".astro/types.d.ts",
     "src",
+    "scripts",
     "tests",
     "astro.config.mjs",
     "playwright.config.ts",

@@ -58,7 +58,13 @@ export function datasetInput(catalog: Catalog, tasks: Record<string, Category>) 
       (row) => row.language === reference.language && row.variant === reference.variant,
     )?.id,
     languages: Object.fromEntries(rows.map((row) => [row.id, row.name])),
-    tasks,
+    // A factor needs every task of its category. Invented data does not have to grow with each new
+    // task; real results do, so there no task is left out.
+    tasks: catalog.illustrative
+      ? Object.fromEntries(
+          Object.entries(tasks).filter(([id]) => catalog.results.some((r) => r.task === id)),
+        )
+      : tasks,
     // Machines are never mixed: the start page uses the first one.
     results: rows.flatMap((row) =>
       catalog.results

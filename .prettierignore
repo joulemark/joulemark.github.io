@@ -8,3 +8,4 @@ public/favicon.svg
 test-results/
 playwright-report/
 coverage/
+src/data/tasks.json
