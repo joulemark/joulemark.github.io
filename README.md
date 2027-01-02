@@ -12,7 +12,7 @@ Website that presents the Joulemark results.
   `maintenance` (`project` languages stay complete, `community` languages may fall behind),
   `released` (listed in the language menu; set from 90 % translated and kept), and `direction`
 - Invented sample data in `src/data/sample.json` (start page) and `src/data/results-sample.json`
-  (results table), marked as illustrative and validated at build time
+  (results table and comparison with single runs), marked as illustrative and validated at build time
 
 ## Does not contain
 
@@ -32,7 +32,7 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
 
 ## Status
 
-The start page, the results table with filters kept in the address, the task pages, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparison and the results table use invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list; set `PREVIEW` in `src/lib/site.ts` to `false` at launch. There are no published results.
+The start page, the results table with filters kept in the address, the explorer that compares up to three results of one task, machine, and core count, the task pages, method, contribute, about, and license pages, a component overview, and a 404 page exist. The comparison and the results table use invented data; the task descriptions follow `samples`. The site is published as a preview on <https://joulemark.github.io/>, excluded from search engines with `noindex`. `sitemap.xml` and `robots.txt` are generated from the page list; set `PREVIEW` in `src/lib/site.ts` to `false` at launch. There are no published results.
 
 ## Funding
 
