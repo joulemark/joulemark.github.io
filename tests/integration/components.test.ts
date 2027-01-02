@@ -4,6 +4,7 @@ import { beforeAll, test } from 'vitest';
 import ActionLink from '../../src/components/ActionLink.astro';
 import BarList from '../../src/components/BarList.astro';
 import Card from '../../src/components/Card.astro';
+import Co2Estimate from '../../src/components/Co2Estimate.astro';
 import DataTable from '../../src/components/DataTable.astro';
 import FactorComparison from '../../src/components/FactorComparison.astro';
 import Hero from '../../src/components/Hero.astro';
@@ -169,6 +170,25 @@ test('the content pages render in every locale', async () => {
   assert.match(contribute, /100\s%/);
   assert.match(await render(License.default, { locale: 'en' }), /CC BY 4\.0/);
   assert.match(await render(Method.default, { locale: 'en' }), /GCC/);
+});
+
+test('the CO₂ estimate names factor, region, year, and source', async () => {
+  const data = {
+    illustrative: true,
+    reference: 'c',
+    languages: { c: 'C' },
+    tasks: { 'n-body': 'original' },
+    results: [
+      { task: 'n-body', language: 'c', energyJoules: 36, seconds: 1, peakMemoryMiB: 1 },
+      { task: 'n-body', language: 'unnamed', energyJoules: 72, seconds: 1, peakMemoryMiB: 1 },
+    ],
+  };
+  const html = await render(Co2Estimate, { locale: 'en', data });
+  assert.match(html, /183 g CO₂e\/kWh, European Union \(EU-27\),\s+2024\./);
+  assert.doesNotMatch(html, /Germany|early estimate|type="radio" name="co2-region"/);
+  assert.match(html, /href="https:\/\/www\.eea\.europa\.eu\//);
+  // 36 J per run, a million runs: 10 kWh.
+  assert.match(html, />10<\/td>\s*<td[^>]*>1,830</);
 });
 
 test('the hero links the results and the method and shows real commands', async () => {

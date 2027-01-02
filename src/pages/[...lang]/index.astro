@@ -1,4 +1,5 @@
 ---
+import Co2Estimate from '../../components/Co2Estimate.astro';
 import Card from '../../components/Card.astro';
 import FactorComparison from '../../components/FactorComparison.astro';
 import LinkList from '../../components/LinkList.astro';
@@ -19,6 +20,7 @@ const t = translator(locale);
 <BaseLayout locale={locale} {...pageText(locale, '')} page="">
   {data.illustrative && <Notice>{t('notice.sample')}</Notice>}
   <FactorComparison locale={locale} data={data} />
+  <Co2Estimate locale={locale} data={data} />
   <Card title={t('home.languages.title')} scope={t('home.languages.scope')}>
     <LinkList
       label={t('table.language')}
