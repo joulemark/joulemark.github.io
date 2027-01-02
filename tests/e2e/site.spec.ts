@@ -12,6 +12,8 @@ const pages = [
   '/de/languages/language-a/compare/',
   '/explorer/',
   '/de/explorer/',
+  '/insights/',
+  '/de/insights/',
   '/components/',
   '/de/components/',
 ];
@@ -101,8 +103,8 @@ test('the menu replaces the navigation on narrow screens', async ({ page, isMobi
   test.skip(!isMobile, 'narrow screens only');
   await page.goto('/');
   await page.locator('summary[aria-label="Menu"]').click();
-  await page.getByRole('link', { name: 'Components' }).click();
-  await expect(page).toHaveURL('/components/');
+  await page.locator('header').getByRole('link', { name: 'Insights' }).click();
+  await expect(page).toHaveURL('/insights/');
 });
 
 test('the navigation never wraps', async ({ page }) => {
@@ -218,6 +220,12 @@ test.describe('without JavaScript', () => {
     await filter('Task').getByRole('link', { name: 'n-body' }).click();
     await filter('Input size').getByRole('link', { name: 'S' }).click();
     await expect(page).toHaveURL('/languages/language-a/compare/n-body/s/sample-machine/aot/');
+  });
+
+  test('the insights are complete', async ({ page }) => {
+    await page.goto('/insights/');
+    await expect(page.getByRole('img', { name: /Language A/ }).first()).toBeVisible();
+    await expect(page.locator('main table')).toHaveCount(4);
   });
 
   test('the whole results table stays visible', async ({ page }) => {

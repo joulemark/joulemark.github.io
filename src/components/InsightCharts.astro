@@ -1,0 +1,198 @@
+---
+// The charts of the insights page, each with its data as a table. A question without data is left
+// out.
+import BarChart from './BarChart.astro';
+import Card from './Card.astro';
+import DataTable from './DataTable.astro';
+import PointChart from './PointChart.astro';
+import { translator, type MessageKey } from '../i18n/index.ts';
+import { insights, type Insight, type Point } from '../lib/insights.ts';
+import { niceEnd } from '../lib/results.ts';
+import { languageName, machineName, type Catalog } from '../lib/variants.ts';
+
+interface Props {
+  locale: string;
+  catalog: Catalog;
+}
+const { locale, catalog } = Astro.props;
+const t = translator(locale);
+const found = insights(catalog);
+
+// Short runs use little energy, so digits are significant ones, not decimals.
+const number = (value: number) =>
+  new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 }).format(value);
+const joules = (value: number) => `${number(value)} J`;
+const language = (point: Point) => languageName(catalog, point.language);
+const name = (point: Point) =>
+  `${language(point)}, ${point.variant.implementation} ${point.variant.version}`;
+const cores = (count: number) => t('results.group.cores').replace('{cores}', String(count));
+const scope = ({ group }: Insight, text: string, ...details: string[]) =>
+  `${[
+    group.task,
+    t('results.group.size').replace('{size}', group.size),
+    ...details,
+    machineName(catalog, group.machine),
+  ].join(', ')}. ${text}`;
+const end = (insight: Insight) =>
+  niceEnd(Math.max(...insight.points.map((point) => point.result.energyJoules.high)));
+const description = (insight: Insight, value: (point: Point) => string) =>
+  insight.points
+    .map((point) =>
+      t('insights.point').replace('{name}', name(point)).replace('{value}', value(point)),
+    )
+    .join('; ');
+const interval = ({ result }: Point) =>
+  `${number(result.energyJoules.low)}–${number(result.energyJoules.high)}`;
+
+// Every table names the result and the values behind the chart.
+const table = (insight: Insight, first: string, head: (point: Point) => string) => ({
+  columns: [
+    first,
+    t('results.energy'),
+    t('results.interval'),
+    t('results.time'),
+    t('results.status'),
+  ],
+  rows: insight.points.map((point) => [
+    head(point),
+    number(point.result.energyJoules.median),
+    interval(point),
+    number(point.result.seconds.median),
+    point.variant.historic
+      ? { status: 'historic' as const, label: t('results.status.historic') }
+      : t('results.status.current'),
+  ]),
+});
+
+const bars = (insight: Insight, head: (point: Point) => string) =>
+  insight.points.map((point) => {
+    const { median, low, high } = point.result.energyJoules;
+    return {
+      name: head(point),
+      value: median,
+      interval: [low, high] as [number, number],
+      text: joules(median),
+    };
+  });
+
+const { energyTime, versions, execution } = found;
+const multicore = found.cores;
+const secondsEnd = niceEnd(
+  Math.max(...(energyTime?.points.map((point) => point.result.seconds.median) ?? [1])),
+);
+
+const TITLES = {
+  versions: {
+    lower: 'insights.versions.lower',
+    higher: 'insights.versions.higher',
+    same: 'insights.versions.same',
+  },
+  execution: {
+    lower: 'insights.aot.lower',
+    higher: 'insights.jit.lower',
+    same: 'insights.execution.same',
+  },
+  cores: {
+    lower: 'insights.cores.lower',
+    higher: 'insights.cores.higher',
+    same: 'insights.cores.same',
+    tradeoff: 'insights.cores.tradeoff',
+  },
+} satisfies Record<string, Record<string, MessageKey>>;
+const title = (
+  insight: Insight,
+  claims: Partial<Record<string, MessageKey>>,
+  fallback: MessageKey,
+) =>
+  t((insight.claim && claims[insight.claim]) || fallback)
+    .replace('{language}', language(insight.lead))
+    .replace('{version}', insight.points.at(-1)?.variant.version ?? '')
+    .replace('{before}', insight.lead.variant.version)
+    .replace('{cores}', String(insight.points.at(-1)?.variant.cores))
+    .replace('{base}', String(insight.lead.variant.cores));
+---
+
+{Object.keys(found).length === 0 && <p>{t('home.empty')}</p>}
+{energyTime && (
+  <Card
+    title={t(energyTime.claim ? 'insights.energyTime.claim' : 'insights.energyTime.title')}
+    scope={scope(energyTime, t('insights.scope.energyTime'), cores(1))}
+  >
+    <PointChart
+      label={description(
+        energyTime,
+        ({ result }) => `${joules(result.energyJoules.median)}, ${number(result.seconds.median)} s`,
+      )}
+      points={energyTime.points.map((point) => ({
+        x: (100 * point.result.seconds.median) / secondsEnd,
+        y: (100 * point.result.energyJoules.median) / end(energyTime),
+        text: language(point),
+      }))}
+      xStart="0"
+      xEnd={`${t('insights.axis.time')}: ${number(secondsEnd)}`}
+      yEnd={`${t('insights.axis.energy')}: ${number(end(energyTime))}`}
+    />
+    <DataTable
+      caption={`${t('insights.table')}: ${t('insights.energyTime.title')}`}
+      {...table(energyTime, t('table.language'), name)}
+    />
+  </Card>
+)}
+{versions && (
+  <Card
+    title={title(versions, TITLES.versions, 'insights.versions.title')}
+    scope={scope(
+      versions,
+      t('insights.scope.energy'),
+      versions.lead.variant.implementation,
+      cores(versions.lead.variant.cores),
+    )}
+  >
+    <PointChart
+      line
+      label={description(versions, ({ result }) => joules(result.energyJoules.median))}
+      points={versions.points.map(({ result: { energyJoules: e }, variant }, index) => ({
+        x: (100 * (index + 0.5)) / versions.points.length,
+        y: (100 * e.median) / end(versions),
+        interval: [(100 * e.low) / end(versions), (100 * e.high) / end(versions)],
+        text: `${variant.version}: ${joules(e.median)}`,
+      }))}
+      xStart={t('results.version')}
+      xEnd=""
+      yEnd={`${t('insights.axis.energy')}: ${number(end(versions))}`}
+    />
+    <DataTable
+      caption={`${t('insights.table')}: ${t('results.version')}`}
+      {...table(versions, t('results.version'), (point) => point.variant.version)}
+    />
+  </Card>
+)}
+{execution && (
+  <Card
+    title={title(execution, TITLES.execution, 'insights.execution.title')}
+    scope={scope(
+      execution,
+      t('insights.scope.energy'),
+      name(execution.lead),
+      cores(execution.lead.variant.cores),
+    )}
+  >
+    <BarChart rows={bars(execution, (point) => point.variant.runtimeMode)} end={end(execution)} />
+    <DataTable
+      caption={`${t('insights.table')}: ${t('insights.execution')}`}
+      {...table(execution, t('insights.execution'), (point) => point.variant.runtimeMode)}
+    />
+  </Card>
+)}
+{multicore && (
+  <Card
+    title={title(multicore, TITLES.cores, 'insights.cores.title')}
+    scope={scope(multicore, t('insights.scope.energy'), name(multicore.lead))}
+  >
+    <BarChart rows={bars(multicore, (point) => cores(point.variant.cores))} end={end(multicore)} />
+    <DataTable
+      caption={`${t('insights.table')}: ${t('results.filter.cores')}`}
+      {...table(multicore, t('results.filter.cores'), (point) => String(point.variant.cores))}
+    />
+  </Card>
+)}

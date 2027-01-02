@@ -90,11 +90,15 @@ export function extent({ runs, energyInterval }: Measurement): [number, number] 
   return [Math.min(...runs, energyInterval[0]), Math.max(...runs, energyInterval[1])];
 }
 
-/** End of a chart scale that starts at zero: the next half power of ten. */
-export function scaleEnd(measurements: Measurement[]): number {
-  const highest = Math.max(...measurements.map((measurement) => extent(measurement)[1]));
+/** The next half power of ten. */
+export function niceEnd(highest: number): number {
   const step = 10 ** Math.floor(Math.log10(highest)) / 2;
   return Math.ceil(highest / step) * step;
+}
+
+/** End of a chart scale that starts at zero. */
+export function scaleEnd(measurements: Measurement[]): number {
+  return niceEnd(Math.max(...measurements.map((measurement) => extent(measurement)[1])));
 }
 
 function parseMeasurement(result: Record<string, unknown>, where: string): Measurement {
