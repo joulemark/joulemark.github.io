@@ -1,101 +1,1341 @@
 {
   "illustrative": true,
-  "reference": "c-gcc",
-  "languages": {
-    "c-gcc": "C (GCC)",
-    "c-clang": "C (Clang)",
-    "language-a": "Language A",
-    "language-b": "Language B"
+  "reference": {
+    "language": "c",
+    "variant": "gcc"
   },
-  "tasks": {
-    "n-body": "original",
-    "binary-trees": "original",
-    "json-transform": "practice"
+  "machines": {
+    "sample-machine": {
+      "name": "Sample machine",
+      "cpu": "Example CPU"
+    }
+  },
+  "languages": {
+    "c": {
+      "name": "C",
+      "headline": ["gcc", "clang"],
+      "variants": {
+        "gcc": {
+          "implementation": "GCC",
+          "version": "15.2",
+          "runtimeMode": "native",
+          "cores": 1,
+          "historic": false
+        },
+        "clang": {
+          "implementation": "Clang",
+          "version": "21.1",
+          "runtimeMode": "native",
+          "cores": 1,
+          "historic": false
+        }
+      }
+    },
+    "language-a": {
+      "name": "Language A",
+      "headline": ["jit"],
+      "variants": {
+        "jit": {
+          "implementation": "Runtime One",
+          "version": "1.3",
+          "runtimeMode": "JIT",
+          "gcMode": "workstation",
+          "cores": 1,
+          "historic": false
+        },
+        "aot": {
+          "implementation": "Runtime One",
+          "version": "1.3",
+          "runtimeMode": "AOT",
+          "gcMode": "workstation",
+          "cores": 1,
+          "historic": false
+        },
+        "jit-server": {
+          "implementation": "Runtime One",
+          "version": "1.3",
+          "runtimeMode": "JIT",
+          "gcMode": "server",
+          "cores": 1,
+          "historic": false
+        },
+        "jit-8-cores": {
+          "implementation": "Runtime One",
+          "version": "1.3",
+          "runtimeMode": "JIT",
+          "gcMode": "workstation",
+          "cores": 8,
+          "historic": false
+        },
+        "jit-1-2": {
+          "implementation": "Runtime One",
+          "version": "1.2",
+          "runtimeMode": "JIT",
+          "gcMode": "workstation",
+          "cores": 1,
+          "historic": false
+        },
+        "two": {
+          "implementation": "Runtime Two",
+          "version": "0.9",
+          "runtimeMode": "JIT",
+          "gcMode": "workstation",
+          "cores": 1,
+          "historic": false
+        },
+        "historic": {
+          "implementation": "Runtime Zero",
+          "version": "0.1",
+          "runtimeMode": "interpreter",
+          "gcMode": "workstation",
+          "cores": 1,
+          "historic": true
+        }
+      }
+    },
+    "language-b": {
+      "name": "Language B",
+      "headline": ["interpreter"],
+      "variants": {
+        "interpreter": {
+          "implementation": "Interpreter B",
+          "version": "3.4",
+          "runtimeMode": "interpreter",
+          "gcMode": "default",
+          "cores": 1,
+          "historic": false
+        },
+        "previous": {
+          "implementation": "Interpreter B",
+          "version": "3.3",
+          "runtimeMode": "interpreter",
+          "gcMode": "default",
+          "cores": 1,
+          "historic": false
+        }
+      }
+    },
+    "language-c": {
+      "name": "Language C",
+      "headline": ["stable"],
+      "variants": {
+        "stable": {
+          "implementation": "Toolchain C",
+          "version": "2.7",
+          "runtimeMode": "native",
+          "cores": 1,
+          "historic": false
+        },
+        "historic": {
+          "implementation": "Toolchain C",
+          "version": "1.4",
+          "runtimeMode": "native",
+          "cores": 1,
+          "historic": true
+        }
+      }
+    }
   },
   "results": [
     {
+      "language": "c",
+      "variant": "gcc",
       "task": "n-body",
-      "language": "c-gcc",
-      "energyJoules": 12.0,
-      "seconds": 0.8,
-      "peakMemoryMiB": 4
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 12.0,
+        "low": 11.7,
+        "high": 12.3
+      },
+      "runs": [11.7, 11.86, 12.0, 12.17, 12.36],
+      "seconds": {
+        "median": 0.8,
+        "low": 0.78,
+        "high": 0.82
+      },
+      "peakMemoryMiB": {
+        "median": 4.0,
+        "low": 3.9,
+        "high": 4.1
+      }
     },
     {
+      "language": "c",
+      "variant": "clang",
       "task": "n-body",
-      "language": "c-clang",
-      "energyJoules": 12.36,
-      "seconds": 0.816,
-      "peakMemoryMiB": 3.92
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 12.36,
+        "low": 12.05,
+        "high": 12.67
+      },
+      "runs": [12.05, 12.21, 12.36, 12.53, 12.73],
+      "seconds": {
+        "median": 0.816,
+        "low": 0.7956,
+        "high": 0.8364
+      },
+      "peakMemoryMiB": {
+        "median": 3.92,
+        "low": 3.822,
+        "high": 4.018
+      }
     },
     {
-      "task": "n-body",
       "language": "language-a",
-      "energyJoules": 18.6,
-      "seconds": 1.12,
-      "peakMemoryMiB": 7.6
-    },
-    {
+      "variant": "jit",
       "task": "n-body",
-      "language": "language-b",
-      "energyJoules": 25.2,
-      "seconds": 1.56,
-      "peakMemoryMiB": 13.6
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 18.6,
+        "low": 18.14,
+        "high": 19.07
+      },
+      "runs": [18.14, 18.38, 18.6, 18.86, 19.16],
+      "seconds": {
+        "median": 1.12,
+        "low": 1.092,
+        "high": 1.148
+      },
+      "peakMemoryMiB": {
+        "median": 7.6,
+        "low": 7.41,
+        "high": 7.79
+      }
     },
     {
-      "task": "binary-trees",
-      "language": "c-gcc",
-      "energyJoules": 40.0,
-      "seconds": 2.5,
-      "peakMemoryMiB": 130
-    },
-    {
-      "task": "binary-trees",
-      "language": "c-clang",
-      "energyJoules": 41.2,
-      "seconds": 2.55,
-      "peakMemoryMiB": 127.4
-    },
-    {
-      "task": "binary-trees",
       "language": "language-a",
-      "energyJoules": 62.0,
-      "seconds": 3.5,
-      "peakMemoryMiB": 247.0
+      "variant": "aot",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 15.25,
+        "low": 14.87,
+        "high": 15.63
+      },
+      "runs": [14.87, 15.07, 15.25, 15.46, 15.71],
+      "seconds": {
+        "median": 1.008,
+        "low": 0.9828,
+        "high": 1.033
+      },
+      "peakMemoryMiB": {
+        "median": 2.66,
+        "low": 2.593,
+        "high": 2.726
+      }
     },
     {
-      "task": "binary-trees",
-      "language": "language-b",
-      "energyJoules": 84.0,
-      "seconds": 4.875,
-      "peakMemoryMiB": 442.0
-    },
-    {
-      "task": "json-transform",
-      "language": "c-gcc",
-      "energyJoules": 9.0,
-      "seconds": 0.6,
-      "peakMemoryMiB": 90
-    },
-    {
-      "task": "json-transform",
-      "language": "c-clang",
-      "energyJoules": 9.27,
-      "seconds": 0.612,
-      "peakMemoryMiB": 88.2
-    },
-    {
-      "task": "json-transform",
       "language": "language-a",
-      "energyJoules": 13.95,
-      "seconds": 0.84,
-      "peakMemoryMiB": 171.0
+      "variant": "jit-server",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 18.79,
+        "low": 18.32,
+        "high": 19.26
+      },
+      "runs": [18.32, 18.56, 18.79, 19.05, 19.35],
+      "seconds": {
+        "median": 1.12,
+        "low": 1.092,
+        "high": 1.148
+      },
+      "peakMemoryMiB": {
+        "median": 12.16,
+        "low": 11.86,
+        "high": 12.46
+      }
     },
     {
-      "task": "json-transform",
+      "language": "language-a",
+      "variant": "jit-8-cores",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 21.39,
+        "low": 20.86,
+        "high": 21.92
+      },
+      "runs": [20.86, 21.13, 21.39, 21.69, 22.03],
+      "seconds": {
+        "median": 0.336,
+        "low": 0.3276,
+        "high": 0.3444
+      },
+      "peakMemoryMiB": {
+        "median": 9.12,
+        "low": 8.892,
+        "high": 9.348
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-1-2",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "outdated",
+      "measured": "2026-10-15",
+      "energyJoules": {
+        "median": 20.09,
+        "low": 19.59,
+        "high": 20.59
+      },
+      "runs": [19.59, 19.85, 20.09, 20.37, 20.69],
+      "seconds": {
+        "median": 1.176,
+        "low": 1.147,
+        "high": 1.205
+      },
+      "peakMemoryMiB": {
+        "median": 7.676,
+        "low": 7.484,
+        "high": 7.868
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "two",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "preliminary",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 22.69,
+        "low": 22.12,
+        "high": 23.26
+      },
+      "runs": [22.12, 22.42, 22.69, 23.01, 23.37],
+      "seconds": {
+        "median": 1.322,
+        "low": 1.289,
+        "high": 1.355
+      },
+      "peakMemoryMiB": {
+        "median": 6.84,
+        "low": 6.669,
+        "high": 7.011
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "historic",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "historic",
+      "measured": "2026-08-20",
+      "energyJoules": {
+        "median": 111.6,
+        "low": 108.8,
+        "high": 114.4
+      },
+      "runs": [108.8, 110.3, 111.6, 113.2, 114.9],
+      "seconds": {
+        "median": 7.84,
+        "low": 7.644,
+        "high": 8.036
+      },
+      "peakMemoryMiB": {
+        "median": 6.08,
+        "low": 5.928,
+        "high": 6.232
+      }
+    },
+    {
       "language": "language-b",
-      "energyJoules": 18.9,
-      "seconds": 1.17,
-      "peakMemoryMiB": 306.0
+      "variant": "interpreter",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 25.2,
+        "low": 24.57,
+        "high": 25.83
+      },
+      "runs": [24.57, 24.9, 25.2, 25.55, 25.96],
+      "seconds": {
+        "median": 1.56,
+        "low": 1.521,
+        "high": 1.599
+      },
+      "peakMemoryMiB": {
+        "median": 13.6,
+        "low": 13.26,
+        "high": 13.94
+      }
+    },
+    {
+      "language": "language-b",
+      "variant": "previous",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "unsupported",
+      "measured": "2026-09-02",
+      "energyJoules": {
+        "median": 28.22,
+        "low": 27.52,
+        "high": 28.93
+      },
+      "runs": [27.51, 27.88, 28.22, 28.62, 29.07],
+      "seconds": {
+        "median": 1.716,
+        "low": 1.673,
+        "high": 1.759
+      },
+      "peakMemoryMiB": {
+        "median": 13.6,
+        "low": 13.26,
+        "high": 13.94
+      }
+    },
+    {
+      "language": "c",
+      "variant": "gcc",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.24,
+        "low": 0.234,
+        "high": 0.246
+      },
+      "runs": [0.234, 0.2371, 0.24, 0.2434, 0.2472],
+      "seconds": {
+        "median": 0.016,
+        "low": 0.0156,
+        "high": 0.0164
+      },
+      "peakMemoryMiB": {
+        "median": 4.0,
+        "low": 3.9,
+        "high": 4.1
+      }
+    },
+    {
+      "language": "c",
+      "variant": "clang",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.2472,
+        "low": 0.241,
+        "high": 0.2534
+      },
+      "runs": [0.241, 0.2442, 0.2472, 0.2507, 0.2546],
+      "seconds": {
+        "median": 0.01632,
+        "low": 0.01591,
+        "high": 0.01673
+      },
+      "peakMemoryMiB": {
+        "median": 3.92,
+        "low": 3.822,
+        "high": 4.018
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.372,
+        "low": 0.3627,
+        "high": 0.3813
+      },
+      "runs": [0.3627, 0.3675, 0.372, 0.3772, 0.3832],
+      "seconds": {
+        "median": 0.0224,
+        "low": 0.02184,
+        "high": 0.02296
+      },
+      "peakMemoryMiB": {
+        "median": 7.6,
+        "low": 7.41,
+        "high": 7.79
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "aot",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.305,
+        "low": 0.2974,
+        "high": 0.3127
+      },
+      "runs": [0.2974, 0.3013, 0.305, 0.3093, 0.3141],
+      "seconds": {
+        "median": 0.02016,
+        "low": 0.01966,
+        "high": 0.02066
+      },
+      "peakMemoryMiB": {
+        "median": 2.66,
+        "low": 2.593,
+        "high": 2.726
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-server",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.3757,
+        "low": 0.3663,
+        "high": 0.3851
+      },
+      "runs": [0.3663, 0.3712, 0.3757, 0.381, 0.387],
+      "seconds": {
+        "median": 0.0224,
+        "low": 0.02184,
+        "high": 0.02296
+      },
+      "peakMemoryMiB": {
+        "median": 12.16,
+        "low": 11.86,
+        "high": 12.46
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-8-cores",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.4278,
+        "low": 0.4171,
+        "high": 0.4385
+      },
+      "runs": [0.4171, 0.4227, 0.4278, 0.4338, 0.4406],
+      "seconds": {
+        "median": 0.00672,
+        "low": 0.006552,
+        "high": 0.006888
+      },
+      "peakMemoryMiB": {
+        "median": 9.12,
+        "low": 8.892,
+        "high": 9.348
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-1-2",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "outdated",
+      "measured": "2026-10-15",
+      "energyJoules": {
+        "median": 0.4018,
+        "low": 0.3917,
+        "high": 0.4118
+      },
+      "runs": [0.3918, 0.397, 0.4018, 0.4074, 0.4139],
+      "seconds": {
+        "median": 0.02352,
+        "low": 0.02293,
+        "high": 0.02411
+      },
+      "peakMemoryMiB": {
+        "median": 7.676,
+        "low": 7.484,
+        "high": 7.868
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "two",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "preliminary",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.4538,
+        "low": 0.4425,
+        "high": 0.4652
+      },
+      "runs": [0.4425, 0.4484, 0.4538, 0.4602, 0.4674],
+      "seconds": {
+        "median": 0.02643,
+        "low": 0.02577,
+        "high": 0.02709
+      },
+      "peakMemoryMiB": {
+        "median": 6.84,
+        "low": 6.669,
+        "high": 7.011
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "historic",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "historic",
+      "measured": "2026-08-20",
+      "energyJoules": {
+        "median": 2.232,
+        "low": 2.176,
+        "high": 2.288
+      },
+      "runs": [2.176, 2.205, 2.232, 2.263, 2.299],
+      "seconds": {
+        "median": 0.1568,
+        "low": 0.1529,
+        "high": 0.1607
+      },
+      "peakMemoryMiB": {
+        "median": 6.08,
+        "low": 5.928,
+        "high": 6.232
+      }
+    },
+    {
+      "language": "language-b",
+      "variant": "interpreter",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.504,
+        "low": 0.4914,
+        "high": 0.5166
+      },
+      "runs": [0.4914, 0.498, 0.504, 0.5111, 0.5191],
+      "seconds": {
+        "median": 0.0312,
+        "low": 0.03042,
+        "high": 0.03198
+      },
+      "peakMemoryMiB": {
+        "median": 13.6,
+        "low": 13.26,
+        "high": 13.94
+      }
+    },
+    {
+      "language": "language-b",
+      "variant": "previous",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "unsupported",
+      "measured": "2026-09-02",
+      "energyJoules": {
+        "median": 0.5645,
+        "low": 0.5504,
+        "high": 0.5786
+      },
+      "runs": [0.5504, 0.5577, 0.5645, 0.5724, 0.5814],
+      "seconds": {
+        "median": 0.03432,
+        "low": 0.03346,
+        "high": 0.03518
+      },
+      "peakMemoryMiB": {
+        "median": 13.6,
+        "low": 13.26,
+        "high": 13.94
+      }
+    },
+    {
+      "language": "c",
+      "variant": "gcc",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 40.0,
+        "low": 39.0,
+        "high": 41.0
+      },
+      "runs": [39.0, 39.52, 40.0, 40.56, 41.2],
+      "seconds": {
+        "median": 2.5,
+        "low": 2.438,
+        "high": 2.562
+      },
+      "peakMemoryMiB": {
+        "median": 130.0,
+        "low": 126.8,
+        "high": 133.2
+      }
+    },
+    {
+      "language": "c",
+      "variant": "clang",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 41.2,
+        "low": 40.17,
+        "high": 42.23
+      },
+      "runs": [40.17, 40.71, 41.2, 41.78, 42.44],
+      "seconds": {
+        "median": 2.55,
+        "low": 2.486,
+        "high": 2.614
+      },
+      "peakMemoryMiB": {
+        "median": 127.4,
+        "low": 124.2,
+        "high": 130.6
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 62.0,
+        "low": 60.45,
+        "high": 63.55
+      },
+      "runs": [60.45, 61.26, 62.0, 62.87, 63.86],
+      "seconds": {
+        "median": 3.5,
+        "low": 3.413,
+        "high": 3.587
+      },
+      "peakMemoryMiB": {
+        "median": 247.0,
+        "low": 240.8,
+        "high": 253.2
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "aot",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 50.84,
+        "low": 49.57,
+        "high": 52.11
+      },
+      "runs": [49.57, 50.23, 50.84, 51.55, 52.37],
+      "seconds": {
+        "median": 3.15,
+        "low": 3.071,
+        "high": 3.229
+      },
+      "peakMemoryMiB": {
+        "median": 86.45,
+        "low": 84.29,
+        "high": 88.61
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-server",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 62.62,
+        "low": 61.05,
+        "high": 64.19
+      },
+      "runs": [61.05, 61.87, 62.62, 63.5, 64.5],
+      "seconds": {
+        "median": 3.5,
+        "low": 3.413,
+        "high": 3.587
+      },
+      "peakMemoryMiB": {
+        "median": 395.2,
+        "low": 385.3,
+        "high": 405.1
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-8-cores",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 71.3,
+        "low": 69.52,
+        "high": 73.08
+      },
+      "runs": [69.52, 70.44, 71.3, 72.3, 73.44],
+      "seconds": {
+        "median": 1.05,
+        "low": 1.024,
+        "high": 1.076
+      },
+      "peakMemoryMiB": {
+        "median": 296.4,
+        "low": 289.0,
+        "high": 303.8
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-1-2",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "outdated",
+      "measured": "2026-10-15",
+      "energyJoules": {
+        "median": 66.96,
+        "low": 65.29,
+        "high": 68.63
+      },
+      "runs": [65.29, 66.16, 66.96, 67.9, 68.97],
+      "seconds": {
+        "median": 3.675,
+        "low": 3.583,
+        "high": 3.767
+      },
+      "peakMemoryMiB": {
+        "median": 249.5,
+        "low": 243.2,
+        "high": 255.7
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "two",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "preliminary",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 75.64,
+        "low": 73.75,
+        "high": 77.53
+      },
+      "runs": [73.75, 74.73, 75.64, 76.7, 77.91],
+      "seconds": {
+        "median": 4.13,
+        "low": 4.027,
+        "high": 4.233
+      },
+      "peakMemoryMiB": {
+        "median": 222.3,
+        "low": 216.7,
+        "high": 227.9
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "historic",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "historic",
+      "measured": "2026-08-20",
+      "energyJoules": {
+        "median": 372.0,
+        "low": 362.7,
+        "high": 381.3
+      },
+      "runs": [362.7, 367.5, 372.0, 377.2, 383.2],
+      "seconds": {
+        "median": 24.5,
+        "low": 23.89,
+        "high": 25.11
+      },
+      "peakMemoryMiB": {
+        "median": 197.6,
+        "low": 192.7,
+        "high": 202.5
+      }
+    },
+    {
+      "language": "language-b",
+      "variant": "interpreter",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 84.0,
+        "low": 81.9,
+        "high": 86.1
+      },
+      "runs": [81.9, 82.99, 84.0, 85.18, 86.52],
+      "seconds": {
+        "median": 4.875,
+        "low": 4.753,
+        "high": 4.997
+      },
+      "peakMemoryMiB": {
+        "median": 442.0,
+        "low": 430.9,
+        "high": 453.0
+      }
+    },
+    {
+      "language": "language-b",
+      "variant": "previous",
+      "task": "binary-trees",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "unsupported",
+      "measured": "2026-09-02",
+      "energyJoules": {
+        "median": 94.08,
+        "low": 91.73,
+        "high": 96.43
+      },
+      "runs": [91.73, 92.95, 94.08, 95.4, 96.9],
+      "seconds": {
+        "median": 5.363,
+        "low": 5.228,
+        "high": 5.497
+      },
+      "peakMemoryMiB": {
+        "median": 442.0,
+        "low": 430.9,
+        "high": 453.0
+      }
+    },
+    {
+      "language": "c",
+      "variant": "gcc",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 9.0,
+        "low": 8.775,
+        "high": 9.225
+      },
+      "runs": [8.775, 8.892, 9.0, 9.126, 9.27],
+      "seconds": {
+        "median": 0.6,
+        "low": 0.585,
+        "high": 0.615
+      },
+      "peakMemoryMiB": {
+        "median": 90.0,
+        "low": 87.75,
+        "high": 92.25
+      }
+    },
+    {
+      "language": "c",
+      "variant": "clang",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 9.27,
+        "low": 9.038,
+        "high": 9.502
+      },
+      "runs": [9.038, 9.159, 9.27, 9.4, 9.548],
+      "seconds": {
+        "median": 0.612,
+        "low": 0.5967,
+        "high": 0.6273
+      },
+      "peakMemoryMiB": {
+        "median": 88.2,
+        "low": 86.0,
+        "high": 90.41
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 13.95,
+        "low": 13.6,
+        "high": 14.3
+      },
+      "runs": [13.6, 13.78, 13.95, 14.15, 14.37],
+      "seconds": {
+        "median": 0.84,
+        "low": 0.819,
+        "high": 0.861
+      },
+      "peakMemoryMiB": {
+        "median": 171.0,
+        "low": 166.7,
+        "high": 175.3
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "aot",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 11.44,
+        "low": 11.15,
+        "high": 11.72
+      },
+      "runs": [11.15, 11.3, 11.44, 11.6, 11.78],
+      "seconds": {
+        "median": 0.756,
+        "low": 0.7371,
+        "high": 0.7749
+      },
+      "peakMemoryMiB": {
+        "median": 59.85,
+        "low": 58.35,
+        "high": 61.35
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-server",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 14.09,
+        "low": 13.74,
+        "high": 14.44
+      },
+      "runs": [13.74, 13.92, 14.09, 14.29, 14.51],
+      "seconds": {
+        "median": 0.84,
+        "low": 0.819,
+        "high": 0.861
+      },
+      "peakMemoryMiB": {
+        "median": 273.6,
+        "low": 266.8,
+        "high": 280.4
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-8-cores",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 16.04,
+        "low": 15.64,
+        "high": 16.44
+      },
+      "runs": [15.64, 15.85, 16.04, 16.26, 16.52],
+      "seconds": {
+        "median": 0.252,
+        "low": 0.2457,
+        "high": 0.2583
+      },
+      "peakMemoryMiB": {
+        "median": 205.2,
+        "low": 200.1,
+        "high": 210.3
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "jit-1-2",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "outdated",
+      "measured": "2026-10-15",
+      "energyJoules": {
+        "median": 15.07,
+        "low": 14.69,
+        "high": 15.44
+      },
+      "runs": [14.69, 14.89, 15.07, 15.28, 15.52],
+      "seconds": {
+        "median": 0.882,
+        "low": 0.8599,
+        "high": 0.904
+      },
+      "peakMemoryMiB": {
+        "median": 172.7,
+        "low": 168.4,
+        "high": 177.0
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "two",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "preliminary",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 17.02,
+        "low": 16.59,
+        "high": 17.44
+      },
+      "runs": [16.59, 16.82, 17.02, 17.26, 17.53],
+      "seconds": {
+        "median": 0.9912,
+        "low": 0.9664,
+        "high": 1.016
+      },
+      "peakMemoryMiB": {
+        "median": 153.9,
+        "low": 150.1,
+        "high": 157.7
+      }
+    },
+    {
+      "language": "language-a",
+      "variant": "historic",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "historic",
+      "measured": "2026-08-20",
+      "energyJoules": {
+        "median": 83.7,
+        "low": 81.61,
+        "high": 85.79
+      },
+      "runs": [81.61, 82.7, 83.7, 84.87, 86.21],
+      "seconds": {
+        "median": 5.88,
+        "low": 5.733,
+        "high": 6.027
+      },
+      "peakMemoryMiB": {
+        "median": 136.8,
+        "low": 133.4,
+        "high": 140.2
+      }
+    },
+    {
+      "language": "language-b",
+      "variant": "interpreter",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 18.9,
+        "low": 18.43,
+        "high": 19.37
+      },
+      "runs": [18.43, 18.67, 18.9, 19.16, 19.47],
+      "seconds": {
+        "median": 1.17,
+        "low": 1.141,
+        "high": 1.199
+      },
+      "peakMemoryMiB": {
+        "median": 306.0,
+        "low": 298.3,
+        "high": 313.6
+      }
+    },
+    {
+      "language": "language-b",
+      "variant": "previous",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "unsupported",
+      "measured": "2026-09-02",
+      "energyJoules": {
+        "median": 21.17,
+        "low": 20.64,
+        "high": 21.7
+      },
+      "runs": [20.64, 20.92, 21.17, 21.47, 21.81],
+      "seconds": {
+        "median": 1.287,
+        "low": 1.255,
+        "high": 1.319
+      },
+      "peakMemoryMiB": {
+        "median": 306.0,
+        "low": 298.3,
+        "high": 313.6
+      }
+    },
+    {
+      "language": "language-c",
+      "variant": "stable",
+      "task": "n-body",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 25.6,
+        "low": 24.88,
+        "high": 26.32
+      },
+      "runs": [24.96, 25.29, 25.6, 25.96, 26.37],
+      "seconds": {
+        "median": 1.46,
+        "low": 1.423,
+        "high": 1.496
+      },
+      "peakMemoryMiB": {
+        "median": 64.0,
+        "low": 62.4,
+        "high": 65.6
+      }
+    },
+    {
+      "language": "language-c",
+      "variant": "stable",
+      "task": "n-body",
+      "size": "S",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 0.512,
+        "low": 0.4977,
+        "high": 0.5263
+      },
+      "runs": [0.4992, 0.5059, 0.512, 0.5192, 0.5274],
+      "seconds": {
+        "median": 0.0292,
+        "low": 0.02847,
+        "high": 0.02993
+      },
+      "peakMemoryMiB": {
+        "median": 64.0,
+        "low": 62.4,
+        "high": 65.6
+      }
+    },
+    {
+      "language": "language-c",
+      "variant": "stable",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "current",
+      "measured": "2027-01-01",
+      "energyJoules": {
+        "median": 21.9,
+        "low": 21.29,
+        "high": 22.51
+      },
+      "runs": [21.35, 21.64, 21.9, 22.21, 22.56],
+      "seconds": {
+        "median": 1.35,
+        "low": 1.316,
+        "high": 1.384
+      },
+      "peakMemoryMiB": {
+        "median": 120.0,
+        "low": 117.0,
+        "high": 123.0
+      }
+    },
+    {
+      "language": "language-c",
+      "variant": "historic",
+      "task": "json-transform",
+      "size": "L",
+      "machine": "sample-machine",
+      "status": "historic",
+      "measured": "2026-08-20",
+      "energyJoules": {
+        "median": 44.0,
+        "low": 42.77,
+        "high": 45.23
+      },
+      "runs": [42.9, 43.47, 44.0, 44.62, 45.32],
+      "seconds": {
+        "median": 2.9,
+        "low": 2.827,
+        "high": 2.972
+      },
+      "peakMemoryMiB": {
+        "median": 132.0,
+        "low": 128.7,
+        "high": 135.3
+      }
     }
   ]
 }
