@@ -16,6 +16,7 @@
     "test:unit": "vitest run --config vitest.unit.config.ts --coverage",
     "test:integration": "vitest run --config vitest.integration.config.ts --coverage",
     "test:e2e": "playwright test",
+    "test:budget": "vitest run --config vitest.budget.config.ts",
     "test:language": "vitest run --config vitest.language.config.ts"
   },
   "devDependencies": {
