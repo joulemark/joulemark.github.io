@@ -3,8 +3,10 @@ import type { PageId } from '../lib/pages.ts';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { direction, locales, translator } from '../i18n/index.ts';
-import { alternates, pageUrl } from '../lib/seo.ts';
+import { feedPath } from '../lib/feed.ts';
+import { alternates, INDEXABLE, pageUrl } from '../lib/seo.ts';
 import { PREVIEW } from '../lib/site.ts';
+import { jsonLd } from '../lib/structured-data.ts';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -44,6 +46,19 @@ const t = translator(locale);
         ))}
       </>
     )}
+    {page !== undefined && INDEXABLE.includes(page) && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={jsonLd({ locale, locales, page, title, description })}
+      />
+    )}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={t('feed.title')}
+      href={feedPath(locale)}
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline src="/theme.js"></script>
   </head>
