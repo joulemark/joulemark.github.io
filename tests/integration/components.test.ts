@@ -161,6 +161,14 @@ test('funding is off: no support route, footer link, or About paragraph', async 
   assert.doesNotMatch(about, /href="\/support\/"|Support never influences/);
 });
 
+test('the About page links GitHub inside the invitation sentence', async () => {
+  const about = await render(About.default, { locale: 'de' });
+  assert.match(
+    about,
+    /am besten als <a href="https:\/\/github\.com\/joulemark"[^>]*>Issue oder Pull Request<\/a>\./,
+  );
+});
+
 test('the content pages render in every locale', async () => {
   for (const page of [About, Contribute, License, Method]) {
     assert.equal(page.getStaticPaths().length, 2);
