@@ -1,0 +1,44 @@
+{
+  "default": {
+    "html": 4700,
+    "css": 3700,
+    "js": 600,
+    "font": 187000,
+    "image": 4200,
+    "total": 300000
+  },
+  "pages": {
+    "/components/": {
+      "font": 282000
+    },
+    "/de/components/": {
+      "font": 282000
+    },
+    "/explorer/": {
+      "html": 8150,
+      "js": 1950
+    },
+    "/de/explorer/": {
+      "html": 8150,
+      "js": 1950
+    },
+    "/results/": {
+      "html": 5100,
+      "js": 1300
+    },
+    "/de/results/": {
+      "html": 5100,
+      "js": 1300
+    },
+    "/": {
+      "html": 5100,
+      "css": 3850,
+      "font": 281000
+    },
+    "/de/": {
+      "html": 5250,
+      "css": 3850,
+      "font": 281000
+    }
+  }
+}

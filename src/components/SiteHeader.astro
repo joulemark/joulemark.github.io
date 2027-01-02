@@ -75,6 +75,15 @@ const t = translator(locale);
       display: none;
     }
 
+    /* Anchor the menus to the right edge of the header, so they fit from 320 px up. */
+    .tools {
+      position: relative;
+    }
+
+    .tools :global(details) {
+      position: static;
+    }
+
     .tools :global(.narrow) {
       display: block;
     }

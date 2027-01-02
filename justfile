@@ -12,7 +12,7 @@ lint:
     pnpm run lint
 
 # Run all tests; unit, integration, and end-to-end each need 90 % coverage
-test: test-language test-unit build test-integration test-e2e
+test: test-language test-unit build test-integration test-e2e budget
 
 # Check the translation files
 test-language:
@@ -29,6 +29,10 @@ test-integration:
 # Test the built site in real browsers (needs `just build`)
 test-e2e:
     pnpm run test:e2e
+
+# Check the page weight against budget.json (needs `just build`)
+budget:
+    pnpm run test:budget
 
 # Build the static site into dist/
 build:

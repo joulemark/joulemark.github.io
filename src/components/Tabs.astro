@@ -81,4 +81,15 @@ if (items.length > 6) throw new Error('Tabs supports at most six items');
   .tabs > input:nth-of-type(6):checked ~ .panels > .panel:nth-child(6) {
     display: block;
   }
+
+  /* Forced colors paint transparent borders too, which would mark every tab as selected. */
+  @media (forced-colors: active) {
+    .tabs > label {
+      border-bottom-color: Canvas;
+    }
+
+    .tabs > input:checked + label {
+      border-bottom-color: CanvasText;
+    }
+  }
 </style>

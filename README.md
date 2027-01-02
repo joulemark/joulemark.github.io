@@ -32,9 +32,15 @@ Website that presents the Joulemark results.
 Requires Node (version in `.node-version`), pnpm (version in `package.json`), and `just`.
 
 - `just install` installs the pinned dependencies and the test browsers.
-- `just test` runs language, unit, integration, and end-to-end tests. CI fails below 90 % coverage:
+- `just test` runs language, unit, integration, end-to-end, and page weight tests. CI fails below 90 % coverage:
   unit tests for the TypeScript in `src/`, integration tests for components, layouts, and pages,
   end-to-end tests for the browser scripts in `public/`, plus every control on every built page.
+- `just budget` checks what each built page transfers on a first visit against the limits in
+  `budget.json`, in bytes per type. Text files count with gzip level 6, fonts as stored.
+  Raise a limit only in a pull request that states the new measured value.
+  `default` holds the limits of every page, `pages` the ones a single page has instead.
+- The end-to-end tests check every built page against WCAG 2.2 A and AA (axe, both themes) and
+  for sideways overflow at 320 px, also with wider text spacing.
 - `just dev` starts the development server.
 - `just ci` checks, tests, and builds the site.
 
