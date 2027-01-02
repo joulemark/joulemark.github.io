@@ -1,0 +1,122 @@
+---
+// Points on two scales from zero, drawn without scripts. Marker shape and line style tell series
+// apart, so the chart can be read without color.
+interface Props {
+  /** Text alternative; the same data also follows as a table. */
+  label: string;
+  points: {
+    /** Position from the left and from the bottom, in percent of the plot. */
+    x: number;
+    y: number;
+    text: string;
+    /** Lower and upper bound, in percent like `y`. */
+    interval?: [number, number];
+  }[];
+  /** Joins the points in order. */
+  line?: boolean;
+  xStart: string;
+  xEnd: string;
+  yEnd: string;
+}
+const { label, points, line = false, xStart, xEnd, yEnd } = Astro.props;
+const percent = (value: number) => `${value.toFixed(2)}%`;
+const top = (value: number) => percent(100 - value);
+const markers = ['circle', 'square', 'triangle'] as const;
+---
+
+<svg class="chart" role="img" aria-label={label} width="100%" height="280">
+  <text x="0" y="16">
+    {yEnd}
+  </text>
+  <svg x="6%" y="36" width="88%" height="200" overflow="visible">
+    <line class="axis" x1="0" x2="0" y1="0" y2="100%" />
+    <line class="axis" x1="0" x2="100%" y1="100%" y2="100%" />
+    {line &&
+      points
+        .slice(1)
+        .map((point, index) => (
+          <line
+            class="trend"
+            x1={percent(points[index]?.x ?? 0)}
+            y1={top(points[index]?.y ?? 0)}
+            x2={percent(point.x)}
+            y2={top(point.y)}
+          />
+        ))}
+    {points.map((point, index) => (
+      <g class={line ? 'series-1' : `series-${(index % markers.length) + 1}`}>
+        <svg x={percent(point.x)} y={top(point.y)} overflow="visible">
+          {(line ? 'circle' : markers[index % markers.length]) === 'circle' && <circle r="6" />}
+          {!line && markers[index % markers.length] === 'square' && (
+            <rect x="-6" y="-6" width="12" height="12" />
+          )}
+          {!line && markers[index % markers.length] === 'triangle' && <path d="M0 -7L7 6H-7Z" />}
+          <text y="-14" text-anchor={point.x > 60 ? 'end' : point.x < 20 ? 'start' : 'middle'}>
+            {point.text}
+          </text>
+        </svg>
+        {point.interval && (
+          <line
+            class="interval"
+            x1={percent(point.x)}
+            x2={percent(point.x)}
+            y1={top(point.interval[0])}
+            y2={top(point.interval[1])}
+          />
+        )}
+        {/* End caps stay visible when the interval is shorter than the marker. */}
+        {point.interval?.map((bound) => (
+          <svg x={percent(point.x)} y={top(bound)} overflow="visible">
+            <line class="interval" x1="-11" x2="11" y1="0" y2="0" />
+          </svg>
+        ))}
+      </g>
+    ))}
+    <text x="0" y="100%" dy="24">
+      {xStart}
+    </text>
+    <text x="100%" y="100%" dy="24" text-anchor="end">
+      {xEnd}
+    </text>
+  </svg>
+</svg>
+
+<style>
+  .chart {
+    display: block;
+    overflow: visible;
+    font-size: 0.875rem;
+  }
+
+  text {
+    fill: var(--text);
+  }
+
+  .axis {
+    stroke: var(--border);
+  }
+
+  .trend,
+  .interval {
+    stroke: var(--series-1);
+    stroke-width: 2;
+  }
+
+  .interval {
+    stroke: var(--text);
+  }
+
+  circle,
+  rect,
+  path {
+    fill: var(--series-1);
+  }
+
+  .series-2 :is(rect, path) {
+    fill: var(--series-2);
+  }
+
+  .series-3 :is(rect, path) {
+    fill: var(--series-3);
+  }
+</style>

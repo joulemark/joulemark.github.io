@@ -1,3 +1,4 @@
+import { isDate, median, STATUSES, type Status } from './results.ts';
 import { TASK_IDS, type TaskId } from './tasks.ts';
 
 export const METRICS = ['energyJoules', 'seconds', 'peakMemoryMiB'] as const;
@@ -30,14 +31,27 @@ export type Result = Record<Metric, Measurement> & {
   task: TaskId;
   size: Size;
   machine: string;
+  /** Every catalog result has values, so it cannot be pending. */
+  status: Exclude<Status, 'pending'>;
+  /** ISO date, YYYY-MM-DD. */
+  measured: string;
+  /** Energy of every single run. */
+  runs: number[];
 };
+
+export interface Language {
+  name: string;
+  /** Variants that stand for the language on the start page. */
+  headline: string[];
+  variants: Record<string, Variant>;
+}
 
 export interface Catalog {
   illustrative: boolean;
   /** The variant that other languages are measured against. */
   reference: { language: string; variant: string };
-  machines: Record<string, string>;
-  languages: Record<string, { name: string; variants: Record<string, Variant> }>;
+  machines: Record<string, { name: string; cpu: string }>;
+  languages: Record<string, Language>;
   results: Result[];
 }
 
@@ -84,20 +98,44 @@ function checkMeasurement(value: unknown, what: string) {
     throw new Error(`${what}: the median must lie within the interval`);
 }
 
+function checkHeadline(headline: unknown, variants: [string, unknown][], what: string) {
+  const standard = variants
+    .filter(([, variant]) => (variant as Variant).historic === false)
+    .map(([name]) => name);
+  if (!Array.isArray(headline) || !headline.every((name) => standard.includes(name as string)))
+    throw new Error(`${what}: "headline" must list variants that are not historic`);
+}
+
+function checkRecord(result: Record<string, unknown>, { historic }: Variant, key: string): void {
+  const { status, measured, runs, energyJoules } = result;
+  if (!STATUSES.includes(status as Status) || status === 'pending')
+    throw new Error(`${key}: unknown status ${String(status)}`);
+  if (historic !== (status === 'historic'))
+    throw new Error(`${key}: exactly the historic variants have the status "historic"`);
+  if (!isDate(measured)) throw new Error(`${key}: "measured" must be a date (YYYY-MM-DD)`);
+  if (!Array.isArray(runs) || runs.length === 0 || !runs.every((n) => Number.isFinite(n) && n > 0))
+    throw new Error(`${key}: "runs" must be a list of positive numbers`);
+  // Values are published rounded.
+  if (Math.abs(median(runs as number[]) - (energyJoules as Measurement).median) > 0.05)
+    throw new Error(`${key}: the energy must be the median of "runs"`);
+}
+
 /** Data is external input: anything unexpected fails the build. */
 export function parseCatalog(input: unknown): Catalog {
   if (!isRecord(input)) throw new Error('Catalog must be an object');
   const { illustrative, reference, machines, languages, results } = input;
   if (typeof illustrative !== 'boolean') throw new Error('"illustrative" must be a boolean');
-  if (!entries(machines, '"machines"').every(([, name]) => isText(name)))
-    throw new Error('"machines" must map ids to names');
-  const variants = new Map<string, Set<string>>();
+  for (const [id, machine] of entries(machines, '"machines"'))
+    if (!isRecord(machine) || !isText(machine['name']) || !isText(machine['cpu']))
+      throw new Error(`Machine ${id}: needs "name" and "cpu"`);
+  const variants = new Map<string, Map<string, Variant>>();
   for (const [id, language] of entries(languages, '"languages"')) {
     if (!isRecord(language) || !isText(language['name']))
       throw new Error(`Language ${id} needs a name`);
     const list = entries(language['variants'], `Variants of ${id}`);
     for (const [name, variant] of list) checkVariant(variant, `${id}/${name}`);
-    variants.set(id, new Set(list.map(([name]) => name)));
+    checkHeadline(language['headline'], list, id);
+    variants.set(id, new Map(list as [string, Variant][]));
   }
   const { language: base, variant: baseVariant } = isRecord(reference) ? reference : {};
   if (!variants.get(base as string)?.has(baseVariant as string))
@@ -117,6 +155,8 @@ export function parseCatalog(input: unknown): Catalog {
     if (typeof machine !== 'string' || !Object.hasOwn(machines as object, machine))
       throw new Error(`${key}: unknown machine`);
     for (const metric of METRICS) checkMeasurement(result[metric], `${key}: "${metric}"`);
+    const declared = variants.get(language as string)?.get(variant as string);
+    checkRecord(result, declared as Variant, key);
     if (seen.has(key)) throw new Error(`Duplicate result: ${key}`);
     seen.add(key);
     measured.add(language as string);
@@ -132,7 +172,7 @@ export function languageName(catalog: Catalog, id: string): string {
   return language.name;
 }
 
-export const machineName = (catalog: Catalog, id: string) => catalog.machines[id] ?? id;
+export const machineName = (catalog: Catalog, id: string) => catalog.machines[id]?.name ?? id;
 
 /** Task, size, and machine combinations with results for a language, the default first. */
 export function groups(catalog: Catalog, language: string): Group[] {

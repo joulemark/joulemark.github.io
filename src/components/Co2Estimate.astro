@@ -1,8 +1,8 @@
 ---
 // CO₂ derived from energy for a fixed workload. Energy stays the primary value.
 import input from '../data/co2-factors.json';
-import { translator, type MessageKey } from '../i18n/index.ts';
-import { co2Grams, kilowattHours, parseFactors, RUNS } from '../lib/co2.ts';
+import { translator } from '../i18n/index.ts';
+import { co2Grams, kilowattHours, parseEmissionData, RUNS } from '../lib/co2.ts';
 import type { Dataset } from '../lib/factors.ts';
 import Card from './Card.astro';
 import DataTable from './DataTable.astro';
@@ -14,14 +14,9 @@ interface Props {
 }
 const { locale, data } = Astro.props;
 const t = translator(locale);
-const { source, factors } = parseFactors(input);
+const { source, factor } = parseEmissionData(input);
 const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 });
 const integer = new Intl.NumberFormat(locale);
-const regions = factors.map((factor) => ({
-  ...factor,
-  id: factor.region,
-  label: t(`co2.region.${factor.region}` satisfies MessageKey),
-}));
 const tasks = Object.keys(data.tasks).map((id) => ({
   id,
   label: id,
@@ -32,29 +27,22 @@ const tasks = Object.keys(data.tasks).map((id) => ({
 ---
 
 <Card title={t('co2.title')} scope={`${t('co2.scope')} ${integer.format(RUNS)}.`}>
-  <Tabs name="co2-region" label={t('co2.region')} items={regions}>
-    {regions.map((region) => (
-      <div slot={region.id}>
-        <p>
-          {t('co2.factor')} {integer.format(region.gramsPerKwh)} g CO₂e/kWh, {region.label},{' '}
-          {region.year}
-          {region.earlyEstimate && `, ${t('co2.early')}`}.
-        </p>
-        <Tabs name={`co2-task-${region.id}`} label={t('category.label')} items={tasks}>
-          {tasks.map((task) => (
-            <div slot={task.id}>
-              <DataTable
-                caption={`${t('co2.title')}: ${task.id}, ${region.label}`}
-                columns={[t('table.language'), t('co2.energy'), t('co2.grams')]}
-                rows={task.results.map((result) => [
-                  data.languages[result.language] ?? result.language,
-                  number.format(kilowattHours(result.energyJoules * RUNS)),
-                  number.format(co2Grams(result.energyJoules * RUNS, region.gramsPerKwh)),
-                ])}
-              />
-            </div>
-          ))}
-        </Tabs>
+  <p>
+    {t('co2.factor')} {integer.format(factor.gramsPerKwh)} g CO₂e/kWh, {t('co2.region.eu')},{' '}
+    {factor.year}.
+  </p>
+  <Tabs name="co2-task" label={t('category.label')} items={tasks}>
+    {tasks.map((task) => (
+      <div slot={task.id}>
+        <DataTable
+          caption={`${t('co2.title')}: ${task.id}, ${t('co2.region.eu')}`}
+          columns={[t('table.language'), t('co2.energy'), t('co2.grams')]}
+          rows={task.results.map((result) => [
+            data.languages[result.language] ?? result.language,
+            number.format(kilowattHours(result.energyJoules * RUNS)),
+            number.format(co2Grams(result.energyJoules * RUNS, factor.gramsPerKwh)),
+          ])}
+        />
       </div>
     ))}
   </Tabs>

@@ -72,7 +72,7 @@ test('results are labeled as invented and show translated status labels', () => 
   assert.match(page('results/index.html'), /Illustrative data\. Not measured\./);
   assert.match(page('results/index.html'), />preliminary</);
   assert.match(page('de/results/index.html'), />vorläufig</);
-  assert.match(page('de/results/index.html'), />12,4</);
+  assert.match(page('de/results/index.html'), />12,0\n/);
 });
 
 test('numbers follow the locale', () => {
