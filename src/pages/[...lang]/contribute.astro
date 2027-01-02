@@ -7,6 +7,7 @@ import PageIntro from '../../components/PageIntro.astro';
 import Steps from '../../components/Steps.astro';
 import { translationStatus } from '../../i18n/index.ts';
 import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import { pageText } from '../../i18n/pages.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export const getStaticPaths = localeStaticPaths;
@@ -18,12 +19,7 @@ const recipes =
   'just install\njust build <task> <variant>\njust run <task> <variant> <size>\njust validate <task> <variant>\njust uninstall';
 ---
 
-<BaseLayout
-  locale={locale}
-  description={t('contribute.lead')}
-  title={t('contribute.title')}
-  page="contribute/"
->
+<BaseLayout locale={locale} {...pageText(locale, 'contribute/')} page="contribute/">
   <PageIntro title={t('contribute.title')} lead={t('contribute.lead')} />
   <Card title={t('contribute.language')}>
     <p>{t('contribute.language.text')}</p>
