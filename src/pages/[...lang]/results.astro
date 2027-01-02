@@ -4,51 +4,48 @@ import DataTable from '../../components/DataTable.astro';
 import Notice from '../../components/Notice.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import ResultFilters from '../../components/ResultFilters.astro';
-import sample from '../../data/results-sample.json';
-import taskData from '../../data/tasks.json';
 import { formatNumber, localeStaticPaths, translator } from '../../i18n/index.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { parseResults, STATUSES, type Entry, type Group } from '../../lib/results.ts';
+import { resultSet as data } from '../../lib/languages.ts';
+import { modeName } from '../../lib/variant-table.ts';
+import { STATUSES, type Entry, type Group } from '../../lib/results.ts';
 
 export const getStaticPaths = localeStaticPaths;
 
 const { locale } = Astro.props;
 const t = translator(locale);
-const data = parseResults(
-  sample,
-  Object.fromEntries(Object.entries(taskData.tasks).map(([id, task]) => [id, task.category])),
-);
 
 const columns = [
   t('table.language'),
   t('results.status'),
   t('results.implementation'),
-  t('results.version'),
   t('results.energy'),
   t('results.time'),
   t('results.power'),
   t('results.memory'),
-  t('results.interval'),
   t('results.measured'),
 ];
 
 const number = (value: number, digits: number) => formatNumber(locale, value, digits);
 
+/** Energy, time, average power, memory, and date of one measured result. */
+const values = (m: NonNullable<Entry['measurement']>) => [
+  `${number(m.energyJoules, 1)}\n(${m.energyInterval.map((value) => number(value, 1)).join('–')})`,
+  number(m.seconds, 2),
+  number(m.energyJoules / m.seconds, 1),
+  number(m.peakMemoryMiB, 0),
+  m.measured,
+];
+
 function cells(entry: Entry) {
-  const { measurement: m, status } = entry;
+  const { measurement, status } = entry;
   const label = t(`results.status.${status}`);
-  const missing = '–';
   return [
     data.languages[entry.language] ?? entry.language,
     status === 'current' ? label : { status, label },
-    entry.implementation,
-    entry.version,
-    m ? number(m.energyJoules, 1) : missing,
-    m ? number(m.seconds, 2) : missing,
-    m ? number(m.energyJoules / m.seconds, 1) : missing,
-    m ? number(m.peakMemoryMiB, 0) : missing,
-    m ? m.energyInterval.map((value) => number(value, 1)).join('–') : missing,
-    m?.measured ?? missing,
+    `${entry.implementation} ${entry.version}\n${modeName(t, entry).replace(', ', ',\n')}`,
+    // A pending result has no values.
+    ...(measurement ? values(measurement) : Array<string>(5).fill('–')),
   ];
 }
 
@@ -108,7 +105,7 @@ const filters = [
   </p>
   {data.groups.map((group) => (
     <div data-group data-task={group.task} data-category={group.category} data-cores={group.cores}>
-      <Card title={title(group)}>
+      <Card title={title(group)} scope={t('variant.interval')}>
         <DataTable
           caption={title(group)}
           columns={columns}
