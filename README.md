@@ -13,6 +13,10 @@ Website that presents the Joulemark results.
   `released` (listed in the language menu; set from 90 % translated and kept), and `direction`
 - Invented sample data in `src/data/sample.json`, marked as illustrative
 
+- Brand files from brand export 0.1.0 (design "Terminal"): colors in `src/styles/tokens.json`,
+  self-hosted JetBrains Mono, logo lockups, favicons, touch icon, and social preview. Copies; do not
+  edit them here. No third-party requests.
+
 ## Does not contain
 
 - Results data: [`results`](https://github.com/joulemark/results)

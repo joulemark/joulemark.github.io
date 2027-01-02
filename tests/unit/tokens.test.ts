@@ -14,5 +14,12 @@ test('tokens.css carries every brand color of both themes', () => {
     for (const block of own)
       for (const [name, value] of Object.entries(colors))
         assert.ok(block.includes(`${property(name)}: ${value.toLowerCase()};`), `${theme} ${name}`);
+    for (const block of own)
+      for (const [index, value] of tokens.chart.series[theme].entries())
+        assert.ok(block.includes(`--series-${index + 1}: ${value.toLowerCase()};`), theme);
   }
+});
+
+test('tokens.css records the brand version of tokens.json', () => {
+  assert.ok(css.includes(`(version ${tokens.version})`));
 });

@@ -112,3 +112,16 @@ test('every page links the feed of its language', () => {
     assert.ok(existsSync(join('dist', path)), path);
   }
 });
+
+test('every page names the brand icons and the social preview, and they exist', () => {
+  for (const { file, html } of pages) {
+    assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/, file);
+    assert.match(
+      html,
+      new RegExp(`property="og:image" content="${SITE}/social-preview.png"`),
+      file,
+    );
+  }
+  for (const asset of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'social-preview.png'])
+    assert.ok(existsSync(join('dist', asset)), asset);
+});
