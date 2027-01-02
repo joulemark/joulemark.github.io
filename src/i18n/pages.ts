@@ -9,6 +9,7 @@ const TEXTS: Record<Exclude<PageId, `tasks/${TaskId}/`>, [MessageKey, MessageKey
   'contribute/': ['contribute.title', 'contribute.lead'],
   'about/': ['about.title', 'about.lead'],
   'license/': ['license.title', 'license.lead'],
+  'support/': ['support.title', 'support.lead'],
   'components/': ['components.title', 'components.lead'],
 };
 

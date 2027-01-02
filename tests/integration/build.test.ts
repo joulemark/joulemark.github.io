@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { test } from 'vitest';
 import { PAGES } from '../../src/lib/pages.ts';
-import { SITE } from '../../src/lib/site.ts';
+import { SITE, SUPPORT } from '../../src/lib/site.ts';
 
 assert.ok(existsSync('dist'), 'Run `just build` first');
 
@@ -24,6 +24,16 @@ test('every locale has every page', () => {
     assert.ok(files.has(`de/${file}`), `de/${file}`);
   }
   assert.ok(files.has('404.html'));
+});
+
+test('funding is off: no support page and no link to it', () => {
+  assert.equal(SUPPORT, false, 'activation also updates this test');
+  for (const { file, html } of pages) {
+    assert.doesNotMatch(file, /support/);
+    assert.doesNotMatch(html, /support\/|Support Joulemark|Joulemark unterstützen/, file);
+    assert.doesNotMatch(html, /Support never influences|Unterstützung beeinflusst/, file);
+  }
+  assert.doesNotMatch(readFileSync('dist/sitemap.xml', 'utf8'), /support/);
 });
 
 test('the output is served without Jekyll', () => {
@@ -111,5 +121,17 @@ test('llms.txt lists exactly the indexable pages of its language', () => {
     const listed = [...body.matchAll(/\]\(([^)]+\/)\)/g)].map((match) => match[1] ?? '');
     const built = indexable.filter(({ file }) => file.startsWith('de/') === (prefix === 'de/'));
     assert.deepEqual(listed.sort(), built.map(({ file }) => address(file)).sort());
+  }
+});
+
+test('every page links the feed of its language', () => {
+  for (const { file, html } of pages) {
+    const path = file.startsWith('de/') ? '/de/feed.xml' : '/feed.xml';
+    assert.match(
+      html,
+      new RegExp(`<link rel="alternate" type="application/rss\\+xml" title="[^"]+" href="${path}"`),
+      file,
+    );
+    assert.ok(existsSync(join('dist', path)), path);
   }
 });
