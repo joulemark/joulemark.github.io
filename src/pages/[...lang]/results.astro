@@ -21,35 +21,33 @@ const data = parseResults(
 
 const columns = [
   t('table.language'),
+  t('results.status'),
   t('results.implementation'),
   t('results.version'),
   t('results.energy'),
   t('results.time'),
   t('results.power'),
-  t('results.cpu'),
   t('results.memory'),
   t('results.interval'),
-  t('results.status'),
   t('results.measured'),
 ];
 
 const number = (value: number, digits: number) => formatNumber(locale, value, digits);
 
-function cells(group: Group, entry: Entry) {
+function cells(entry: Entry) {
   const { measurement: m, status } = entry;
   const label = t(`results.status.${status}`);
   const missing = '–';
   return [
     data.languages[entry.language] ?? entry.language,
+    status === 'current' ? label : { status, label },
     entry.implementation,
     entry.version,
     m ? number(m.energyJoules, 1) : missing,
     m ? number(m.seconds, 2) : missing,
     m ? number(m.energyJoules / m.seconds, 1) : missing,
-    group.machine.cpu,
     m ? number(m.peakMemoryMiB, 0) : missing,
     m ? m.energyInterval.map((value) => number(value, 1)).join('–') : missing,
-    status === 'current' ? label : { status, label },
     m?.measured ?? missing,
   ];
 }
@@ -59,7 +57,7 @@ const title = (group: Group) =>
     group.task,
     t('results.group.size').replace('{size}', group.size),
     t('results.group.cores').replace('{cores}', String(group.cores)),
-    group.machine.name,
+    `${group.machine.name} (${group.machine.cpu})`,
   ].join(', ');
 
 const options = (values: string[], name: (value: string) => string = (value) => value) =>
@@ -114,7 +112,7 @@ const filters = [
         <DataTable
           caption={title(group)}
           columns={columns}
-          rows={group.entries.map((entry) => cells(group, entry))}
+          rows={group.entries.map((entry) => cells(entry))}
           rowData={group.entries.map((entry) => ({ 'data-language': entry.language }))}
         />
       </Card>

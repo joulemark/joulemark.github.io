@@ -194,7 +194,6 @@
   "results.energy": "Energy (J)",
   "results.time": "Time (s)",
   "results.power": "Average power (W)",
-  "results.cpu": "CPU",
   "results.memory": "Peak RAM (MiB)",
   "results.interval": "Confidence interval (J)",
   "results.status": "Status",

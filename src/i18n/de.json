@@ -194,7 +194,6 @@
   "results.energy": "Energie (J)",
   "results.time": "Zeit (s)",
   "results.power": "Mittlere Leistung (W)",
-  "results.cpu": "CPU",
   "results.memory": "Maximaler RAM (MiB)",
   "results.interval": "Konfidenzintervall (J)",
   "results.status": "Status",
