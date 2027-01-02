@@ -8,6 +8,7 @@ Website that presents the Joulemark results.
 ## Contains
 
 - Astro site scaffold with reusable components in `src/components/`
+- [Contributing guide](CONTRIBUTING.md)
 - One JSON file per language in `src/i18n/`. Its `$meta` block sets the native `name`,
   `maintenance` (`project` languages stay complete, `community` languages may fall behind),
   `released` (listed in the language menu; set from 90 % translated and kept), and `direction`
