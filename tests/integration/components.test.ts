@@ -10,6 +10,7 @@ import FactorComparison from '../../src/components/FactorComparison.astro';
 import Hero from '../../src/components/Hero.astro';
 import LanguageMenu from '../../src/components/LanguageMenu.astro';
 import NavLinks from '../../src/components/NavLinks.astro';
+import OpenLanguages from '../../src/components/OpenLanguages.astro';
 import PageIntro from '../../src/components/PageIntro.astro';
 import StatusLabel from '../../src/components/StatusLabel.astro';
 import Tabs from '../../src/components/Tabs.astro';
@@ -170,6 +171,15 @@ test('the content pages render in every locale', async () => {
   assert.match(contribute, /100\s%/);
   assert.match(await render(License.default, { locale: 'en' }), /CC BY 4\.0/);
   assert.match(await render(Method.default, { locale: 'en' }), /GCC/);
+});
+
+test('open languages list their repository and what is missing', async () => {
+  const html = await render(OpenLanguages, { locale: 'de' });
+  assert.match(html, /href="https:\/\/github\.com\/joulemark\/language-csharp"/);
+  assert.match(html, /json-transform/);
+  assert.match(html, /2\. Januar 2027/);
+  const complete = { name: 'D', repository: 'language-d', tasks: [...TASK_IDS] };
+  assert.match(await render(OpenLanguages, { locale: 'en', languages: [complete] }), />–</);
 });
 
 test('the CO₂ estimate names factor, region, year, and source', async () => {

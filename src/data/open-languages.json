@@ -1,0 +1,7 @@
+{
+  "checked": "2027-01-02",
+  "languages": [
+    { "name": "C", "repository": "language-c", "tasks": ["n-body", "binary-trees"] },
+    { "name": "C#", "repository": "language-csharp", "tasks": ["n-body", "binary-trees"] }
+  ]
+}
