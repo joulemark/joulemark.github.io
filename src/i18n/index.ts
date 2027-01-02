@@ -40,10 +40,18 @@ export function direction(locale: string): 'ltr' | 'rtl' {
 }
 
 export function formatFactor(locale: string, value: number): string {
+  return formatNumber(locale, value, 2);
+}
+
+export function formatNumber(locale: string, value: number, digits: number): string {
   return new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(value);
+}
+
+export function formatValue(locale: string, value: number): string {
+  return new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 }).format(value);
 }
 
 export function localeStaticPaths() {

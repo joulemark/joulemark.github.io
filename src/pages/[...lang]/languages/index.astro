@@ -1,0 +1,41 @@
+---
+import ActionLink from '../../../components/ActionLink.astro';
+import Card from '../../../components/Card.astro';
+import CardGrid from '../../../components/CardGrid.astro';
+import Notice from '../../../components/Notice.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import { localeStaticPaths, translator } from '../../../i18n/index.ts';
+import { pageText } from '../../../i18n/pages.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localePath } from '../../../lib/i18n-core.ts';
+import { catalog, LANGUAGE_IDS } from '../../../lib/languages.ts';
+import { languageName } from '../../../lib/variants.ts';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+---
+
+<BaseLayout locale={locale} {...pageText(locale, 'languages/')} page="languages/">
+  {catalog.illustrative && <Notice>{t('notice.sample')}</Notice>}
+  <PageIntro title={t('languages.title')} lead={t('languages.lead')} />
+  <CardGrid>
+    {LANGUAGE_IDS.map((id) => (
+      <Card title={languageName(catalog, id)}>
+        <div>
+          <ActionLink href={localePath(locale, `languages/${id}/`)}>
+            {t('language.results')}
+            <span class="visually-hidden">: {languageName(catalog, id)}</span>
+          </ActionLink>
+        </div>
+        <div>
+          <ActionLink href={localePath(locale, `languages/${id}/compare/`)}>
+            {t('language.compare')}
+            <span class="visually-hidden">: {languageName(catalog, id)}</span>
+          </ActionLink>
+        </div>
+      </Card>
+    ))}
+  </CardGrid>
+</BaseLayout>
