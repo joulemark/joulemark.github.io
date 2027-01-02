@@ -7,6 +7,9 @@ const pages = [
   '/de/',
   '/results/',
   '/de/results/',
+  '/languages/',
+  '/languages/language-a/',
+  '/de/languages/language-a/compare/',
   '/explorer/',
   '/de/explorer/',
   '/components/',
@@ -111,7 +114,7 @@ test('the menu replaces the navigation on narrow screens', async ({ page, isMobi
 });
 
 test('the navigation never wraps', async ({ page }) => {
-  for (const width of [390, 760, 961, 1089, 1100, 1121]) {
+  for (const width of [390, 760, 961, 1089, 1100, 1121, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/de/');
     const header = await page.locator('header').boundingBox();
@@ -205,6 +208,25 @@ test.describe('without JavaScript', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('every filter of the variant comparison has its own address', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Languages' }).click();
+    await page.getByRole('link', { name: 'Results : Language A' }).click();
+    await page.getByRole('link', { name: 'Compare variants' }).click();
+    const filter = (name: string) => page.getByRole('navigation', { name, exact: true });
+    await filter('Task').getByRole('link', { name: 'binary-trees' }).click();
+    await expect(page).toHaveURL(
+      '/languages/language-a/compare/binary-trees/l/sample-machine/jit/',
+    );
+    await filter('Baseline').getByRole('link', { name: /AOT/ }).click();
+    await expect(page).toHaveURL(
+      '/languages/language-a/compare/binary-trees/l/sample-machine/aot/',
+    );
+    await filter('Task').getByRole('link', { name: 'n-body' }).click();
+    await filter('Input size').getByRole('link', { name: 'S' }).click();
+    await expect(page).toHaveURL('/languages/language-a/compare/n-body/s/sample-machine/aot/');
+  });
 
   test('the whole results table stays visible', async ({ page }) => {
     await page.goto('/results/?task=n-body');
