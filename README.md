@@ -18,6 +18,10 @@ Website that presents the Joulemark results.
 - The EU-27 CO₂ emission factor with its year and official source in `src/data/co2-factors.json`
 - The state of the public language repositories in `src/data/open-languages.json`, with the check date
 
+- Brand files from brand export 0.1.0 (design "Terminal"): colors in `src/styles/tokens.json`,
+  self-hosted JetBrains Mono, logo lockups, favicons, touch icon, and social preview. Copies; do not
+  edit them here. No third-party requests.
+
 ## Does not contain
 
 - Results data: [`results`](https://github.com/joulemark/results)

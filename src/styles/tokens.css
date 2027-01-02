@@ -1,4 +1,4 @@
-/* Values from brand tokens.json (version 0.1.0). tests/tokens.test.ts keeps them in step. */
+/* Values from brand tokens.json (version 0.1.0). tests/unit/tokens.test.ts keeps them in step. */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
