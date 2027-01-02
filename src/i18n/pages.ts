@@ -12,6 +12,7 @@ const TEXTS: Record<Exclude<PageId, Named>, [MessageKey, MessageKey]> = {
   'results/': ['results.title', 'results.lead'],
   'languages/': ['languages.title', 'languages.lead'],
   'explorer/': ['explorer.title', 'explorer.lead'],
+  'insights/': ['insights.title', 'insights.lead'],
   'method/': ['method.title', 'method.lead'],
   'contribute/': ['contribute.title', 'contribute.lead'],
   'about/': ['about.title', 'about.lead'],

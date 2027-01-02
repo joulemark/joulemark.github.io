@@ -41,19 +41,20 @@
     return paragraph;
   };
 
-  // Two results differ clearly only if neither their runs nor their intervals overlap.
+  // Two results differ clearly only if their confidence intervals do not overlap.
   const compare = (chosen) => {
-    const { lower, same, few, caveat } = verdict.dataset;
+    const { lower, same, few, unrated } = verdict.dataset;
     if (chosen.length < 2) return [line(few)];
-    const lines = chosen.flatMap((first, index) =>
+    return chosen.flatMap((first, index) =>
       chosen.slice(index + 1).map((second) => {
+        // No verdict for a pair with a result that is not current.
+        if (!('current' in first.dataset && 'current' in second.dataset))
+          return line(unrated, first.dataset.name, second.dataset.name);
         const [a, b] = [first, second].sort((x, y) => x.dataset.low - y.dataset.low);
         const clear = Number(a.dataset.high) < Number(b.dataset.low);
         return line(clear ? lower : same, a.dataset.name, b.dataset.name);
       }),
     );
-    if (chosen.some((row) => !('current' in row.dataset))) lines.push(line(caveat));
-    return lines;
   };
 
   const apply = () => {

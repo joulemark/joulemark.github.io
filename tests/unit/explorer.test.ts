@@ -22,7 +22,8 @@ const group: Group = {
   entries: [
     { ...entry, language: 'a', measurement },
     { ...entry, language: 'b', status: 'pending' },
-    { ...entry, language: 'unnamed', measurement },
+    { ...entry, language: 'unnamed', runtimeMode: 'JIT', measurement },
+    { ...entry, language: 'a', version: '0', status: 'historic', measurement },
   ],
 };
 
@@ -40,10 +41,10 @@ test('a comparison holds the measured results of one group', () => {
   assert.equal(only?.id, 'n-body.m1.1');
   assert.equal(only.end, 15);
   assert.deepEqual(
-    only.rows.map((row) => [row.id, row.name, row.extent]),
+    only.rows.map((row) => [row.id, row.name]),
     [
-      ['a/x/1', 'A, x 1', [9, 11]],
-      ['unnamed/x/1', 'unnamed, x 1', [9, 11]],
+      ['a/x/1', 'A, x 1'],
+      ['unnamed/x/1/JIT', 'unnamed, x 1'],
     ],
   );
 });

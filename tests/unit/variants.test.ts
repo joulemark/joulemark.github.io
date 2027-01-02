@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { formatValue } from '../../src/i18n/index.ts';
-import { catalog, LANGUAGE_IDS } from '../../src/lib/languages.ts';
-import { measured, referenceCells, variantName } from '../../src/lib/variant-table.ts';
+import { datasetInput } from '../../src/lib/derive.ts';
+import { factors } from '../../src/lib/factors.ts';
+import { catalog, dataset, LANGUAGE_IDS, resultSet } from '../../src/lib/languages.ts';
+import { measured, referenceCells, tableNames, variantName } from '../../src/lib/variant-table.ts';
 import {
   differsOnlyIn,
   groups,
@@ -15,6 +16,7 @@ import {
   rows,
   statePath,
   states,
+  type Result,
   type Variant,
 } from '../../src/lib/variants.ts';
 
@@ -32,6 +34,9 @@ const result = {
   task: 'n-body',
   size: 'L',
   machine: 'm',
+  status: 'current',
+  measured: '2027-01-01',
+  runs: [1, 2, 3],
   energyJoules: value,
   seconds: value,
   peakMemoryMiB: value,
@@ -39,8 +44,8 @@ const result = {
 const data = {
   illustrative: true,
   reference: { language: 'x', variant: 'v' },
-  machines: { m: 'M' },
-  languages: { x: { name: 'X', variants: { v: variant } } },
+  machines: { m: { name: 'M', cpu: 'C' } },
+  languages: { x: { name: 'X', headline: ['v'], variants: { v: variant } } },
   results: [result],
 };
 
@@ -48,14 +53,21 @@ test('names what is wrong with a catalog', () => {
   assert.doesNotThrow(() => parseCatalog(data));
   const withVariant = (change: object) => ({
     ...data,
-    languages: { x: { name: 'X', variants: { v: { ...variant, ...change } } } },
+    languages: { x: { name: 'X', headline: ['v'], variants: { v: { ...variant, ...change } } } },
   });
   const withResult = (change: object) => ({ ...data, results: [{ ...result, ...change }] });
   const cases: [unknown, RegExp][] = [
     [null, /object/],
     [{ ...data, illustrative: 1 }, /illustrative/],
     [{ ...data, machines: [] }, /machines/],
-    [{ ...data, machines: { m: '' } }, /machines/],
+    [{ ...data, machines: { m: { name: 'M' } } }, /cpu/],
+    [{ ...data, languages: { x: { ...data.languages.x, headline: ['nope'] } } }, /headline/],
+    [withVariant({ historic: true }), /headline/],
+    [withResult({ status: 'pending' }), /unknown status/],
+    [withResult({ status: 'historic' }), /historic/],
+    [withResult({ measured: '2027-02-30' }), /date/],
+    [withResult({ runs: [] }), /runs/],
+    [withResult({ runs: [3, 3, 3] }), /median of "runs"/],
     [{ ...data, languages: { '../x': {} } }, /invalid id/],
     [{ ...data, languages: { x: {} } }, /name/],
     [{ ...data, languages: { x: { name: 'X' } } }, /object/],
@@ -110,23 +122,57 @@ test('the default state is the comparison page, every other state has its own pa
   assert.deepEqual(states(catalog, 'nope'), []);
 });
 
-test('the sample data is illustrative and agrees with the start page', () => {
+test('the start page is derived from the same data as the language pages', () => {
   assert.equal(catalog.illustrative, true);
-  const sample = JSON.parse(readFileSync('src/data/sample.json', 'utf8'));
-  const variants: Record<string, [string, string]> = {
-    'c-gcc': ['c', 'gcc'],
-    'c-clang': ['c', 'clang'],
-    'language-a': ['language-a', 'jit'],
-    'language-b': ['language-b', 'interpreter'],
-  };
-  for (const entry of sample.results) {
-    const [language, id] = variants[entry.language] ?? [];
-    const found = catalog.results.find(
-      (r) => r.language === language && r.variant === id && r.task === entry.task && r.size === 'L',
-    );
-    for (const metric of ['energyJoules', 'seconds', 'peakMemoryMiB'] as const)
-      assert.equal(found?.[metric].median, entry[metric], `${entry.language} ${entry.task}`);
-  }
+  assert.equal(dataset.reference, 'c-gcc');
+  assert.deepEqual(Object.values(dataset.languages), [
+    'C (GCC)',
+    'C (Clang)',
+    'Language A',
+    'Language B',
+    'Language C',
+  ]);
+  const found = dataset.results.find((r) => r.language === 'language-a' && r.task === 'n-body');
+  const source = catalog.results.find(
+    (r) => r.language === 'language-a' && r.variant === 'jit' && r.task === 'n-body',
+  );
+  assert.equal(found?.energyJoules, source?.energyJoules.median);
+  // A language without every task of a category has no factor there.
+  assert.ok(!factors(dataset, 'original').some((row) => row.id === 'language-c'));
+  assert.ok(factors(dataset, 'practice').some((row) => row.id === 'language-c'));
+});
+
+test('every language with data is in the results table and on the start page', () => {
+  const listed = resultSet.groups.flatMap((group) => group.entries.map((entry) => entry.language));
+  assert.deepEqual([...new Set(listed)].toSorted(), LANGUAGE_IDS.toSorted());
+  for (const id of LANGUAGE_IDS) assert.ok(groups(catalog, id).length > 0, id);
+});
+
+test('only current results count on the start page', () => {
+  const old = parseCatalog({
+    ...data,
+    results: [{ ...result, status: 'outdated' }],
+  });
+  assert.deepEqual(datasetInput(old, {}).results, []);
+});
+
+test('rows of a table name only what tells them apart', () => {
+  const t = (key: string) => (key === 'variant.gc' ? 'GC {mode}' : key);
+  const row = (id: string, change: Partial<Variant>, status: string) => ({
+    id,
+    variant: { ...variant, ...change },
+    result: { ...result, status } as Result,
+  });
+  const { shared, named } = tableNames(t, [
+    row('a', {}, 'current'),
+    row('b', { runtimeMode: 'AOT' }, 'outdated'),
+  ]);
+  assert.equal(shared, 'variant.cores');
+  assert.deepEqual(
+    named.map(({ name }) => name),
+    ['I 1\nJIT', 'I 1\nAOT\n(results.status.outdated)'],
+  );
+  assert.deepEqual(tableNames(t, []), { shared: '', named: [] });
 });
 
 test('the reference is looked up in the same group only', () => {
@@ -137,12 +183,12 @@ test('the reference is looked up in the same group only', () => {
   const row = rows(catalog, 'language-a', group)[0];
   assert.ok(row);
   const t = (key: string) => key;
-  assert.equal(referenceCells('en', t, row, undefined)[2], '–');
+  assert.equal(referenceCells('en', t, 'name', row, undefined)[2], '–');
 });
 
 test('values and variant names follow the locale', () => {
   assert.equal(formatValue('de', 12.345), '12,3');
-  assert.equal(measured('en', 'seconds', value), '2 s (1–3)');
+  assert.equal(measured('en', value), '2\n(1–3)');
   const t = (key: string) => (key === 'variant.gc' ? 'GC {mode}' : '{count} cores');
   assert.equal(variantName(t, { ...variant, gcMode: 'server' }), 'I 1, JIT, GC server, 1 cores');
   assert.equal(variantName(t, variant), 'I 1, JIT, 1 cores');
