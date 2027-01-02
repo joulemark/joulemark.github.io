@@ -6,6 +6,8 @@
     "direction": "ltr"
   },
   "meta.description": "How much energy does your code use? Programming languages compared on the same tasks.",
+  "llms.status": "No results have been published yet. The comparison on the start page shows invented sample data: languages and values are not measured.",
+  "llms.pages": "Pages",
   "nav.home": "Home",
   "nav.components": "Components",
   "nav.menu": "Menu",
@@ -14,6 +16,9 @@
   "language.label": "Language",
   "language.translate": "Help translate",
   "footer.github": "GitHub",
+  "feed.title": "Joulemark releases",
+  "feed.description": "New result releases, tasks, and programming languages.",
+  "feed.link": "RSS feed",
   "notice.sample": "Illustrative data. Not measured. Languages and values are invented.",
   "home.title": "Every language against C",
   "home.lead": "C compiled with GCC is 1.00. A factor of 2.00 means twice as much: energy, run time, memory, or estimated CO₂.",

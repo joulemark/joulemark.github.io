@@ -150,3 +150,15 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('button', { name: /theme/i })).toBeHidden();
   });
 });
+
+for (const path of ['/feed.xml', '/de/feed.xml']) {
+  test(`${path} is well-formed XML`, async ({ page }) => {
+    await page.goto('/');
+    const root = await page.evaluate(async (url) => {
+      const text = await (await fetch(url)).text();
+      const xml = new DOMParser().parseFromString(text, 'application/xml');
+      return xml.querySelector('parsererror') ? 'invalid' : xml.documentElement.nodeName;
+    }, path);
+    expect(root).toBe('rss');
+  });
+}
