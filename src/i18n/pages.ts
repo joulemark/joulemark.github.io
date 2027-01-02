@@ -5,6 +5,7 @@ import { translator, type MessageKey } from './index.ts';
 const TEXTS: Record<Exclude<PageId, `tasks/${TaskId}/`>, [MessageKey, MessageKey]> = {
   '': ['nav.home', 'meta.description'],
   'tasks/': ['tasks.title', 'tasks.lead'],
+  'results/': ['results.title', 'results.lead'],
   'method/': ['method.title', 'method.lead'],
   'contribute/': ['contribute.title', 'contribute.lead'],
   'about/': ['about.title', 'about.lead'],

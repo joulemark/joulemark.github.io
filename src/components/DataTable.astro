@@ -1,11 +1,17 @@
 ---
+import type { ComponentProps } from 'astro/types';
 // The first column names the row. Other columns are right-aligned.
+import StatusLabel from './StatusLabel.astro';
+
+type Cell = string | ComponentProps<typeof StatusLabel>;
 interface Props {
   caption: string;
   columns: string[];
-  rows: string[][];
+  rows: Cell[][];
+  /** Data attributes per row, in the order of `rows`. */
+  rowData?: Record<`data-${string}`, string>[];
 }
-const { caption, columns, rows } = Astro.props;
+const { caption, columns, rows, rowData = [] } = Astro.props;
 ---
 
 <!-- Keyboard users must be able to scroll this region. -->
@@ -20,11 +26,11 @@ const { caption, columns, rows } = Astro.props;
       </tr>
     </thead>
     <tbody>
-      {rows.map(([head, ...cells]) => (
-        <tr>
-          <th scope="row">{head}</th>
+      {rows.map(([head, ...cells], index) => (
+        <tr {...rowData[index]}>
+          <th scope="row">{typeof head === 'string' ? head : head && <StatusLabel {...head} />}</th>
           {cells.map((cell) => (
-            <td>{cell}</td>
+            <td>{typeof cell === 'string' ? cell : <StatusLabel {...cell} />}</td>
           ))}
         </tr>
       ))}
@@ -61,6 +67,10 @@ const { caption, columns, rows } = Astro.props;
   thead th {
     color: var(--text-secondary);
     font-weight: 400;
+
+    /* Wide tables stay readable: long headings wrap instead of widening the column. */
+    vertical-align: bottom;
+    white-space: normal;
   }
 
   tbody tr:hover > * {
