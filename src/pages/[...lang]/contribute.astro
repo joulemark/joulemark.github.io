@@ -3,6 +3,7 @@ import ActionLink from '../../components/ActionLink.astro';
 import Card from '../../components/Card.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import DataTable from '../../components/DataTable.astro';
+import OpenLanguages from '../../components/OpenLanguages.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import Steps from '../../components/Steps.astro';
 import { translationStatus } from '../../i18n/index.ts';
@@ -25,6 +26,7 @@ const recipes =
     <p>{t('contribute.language.text')}</p>
     <CodeBlock code={recipes} />
   </Card>
+  <OpenLanguages locale={locale} />
   <Card title={t('contribute.translate')}>
     <Steps
       ordered
