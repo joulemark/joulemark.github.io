@@ -36,10 +36,14 @@ export function sitemap(locales: readonly string[]): string {
 
 /**
  * Crawling stays allowed during the preview: a crawler has to fetch a page to see its `noindex`.
- * The sitemap is only announced after launch.
+ * The sitemap is only announced after launch, and with it the statement that AI crawlers, for
+ * search and for training, are welcome.
  */
 export function robots(preview: boolean): string {
   const lines = ['User-agent: *', 'Allow: /'];
-  if (!preview) lines.push('', `Sitemap: ${SITE}/sitemap.xml`);
+  if (!preview) {
+    lines.unshift('# All AI crawlers, for search and for model training, are allowed.');
+    lines.push('', `Sitemap: ${SITE}/sitemap.xml`);
+  }
   return `${lines.join('\n')}\n`;
 }

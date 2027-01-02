@@ -34,6 +34,8 @@ export type Result = Record<Metric, Measurement> & {
 
 export interface Catalog {
   illustrative: boolean;
+  /** The variant that other languages are measured against. */
+  reference: { language: string; variant: string };
   machines: Record<string, string>;
   languages: Record<string, { name: string; variants: Record<string, Variant> }>;
   results: Result[];
@@ -85,7 +87,7 @@ function checkMeasurement(value: unknown, what: string) {
 /** Data is external input: anything unexpected fails the build. */
 export function parseCatalog(input: unknown): Catalog {
   if (!isRecord(input)) throw new Error('Catalog must be an object');
-  const { illustrative, machines, languages, results } = input;
+  const { illustrative, reference, machines, languages, results } = input;
   if (typeof illustrative !== 'boolean') throw new Error('"illustrative" must be a boolean');
   if (!entries(machines, '"machines"').every(([, name]) => isText(name)))
     throw new Error('"machines" must map ids to names');
@@ -97,6 +99,9 @@ export function parseCatalog(input: unknown): Catalog {
     for (const [name, variant] of list) checkVariant(variant, `${id}/${name}`);
     variants.set(id, new Set(list.map(([name]) => name)));
   }
+  const { language: base, variant: baseVariant } = isRecord(reference) ? reference : {};
+  if (!variants.get(base as string)?.has(baseVariant as string))
+    throw new Error('"reference" must name a variant');
   if (!Array.isArray(results)) throw new Error('"results" must be a list');
 
   const seen = new Set<string>();
@@ -156,6 +161,12 @@ export function rows(catalog: Catalog, language: string, { task, size, machine }
 }
 
 export type Row = ReturnType<typeof rows>[number];
+
+/** The result of the reference variant in the same group, if it was measured there. */
+export function referenceResult(catalog: Catalog, group: Group): Result | undefined {
+  const { language, variant } = catalog.reference;
+  return rows(catalog, language, group).find((row) => row.id === variant)?.result;
+}
 
 /** Every selectable filter state. Historic variants cannot be the baseline. */
 export function states(catalog: Catalog, language: string): State[] {

@@ -1,5 +1,13 @@
-import { formatValue, type MessageKey } from '../i18n/index.ts';
-import { METRICS, type Measurement, type Metric, type Row, type Variant } from './variants.ts';
+import { formatFactor, formatValue, type MessageKey } from '../i18n/index.ts';
+import {
+  METRICS,
+  ratio,
+  type Measurement,
+  type Metric,
+  type Result,
+  type Row,
+  type Variant,
+} from './variants.ts';
 
 type Translate = (key: MessageKey) => string;
 
@@ -22,6 +30,30 @@ export function variantName(t: Translate, variant: Variant): string {
 export function measured(locale: string, metric: Metric, { median, low, high }: Measurement) {
   const value = (n: number) => formatValue(locale, n);
   return `${value(median)} ${METRIC_COLUMNS[metric].unit} (${value(low)}–${value(high)})`;
+}
+
+/** Ratio to another result, or the statement that there is no clear difference. */
+export function relative(locale: string, t: Translate, base: Measurement, other: Measurement) {
+  const factor = ratio(base, other);
+  return factor === null ? t('compare.unclear') : formatFactor(locale, factor);
+}
+
+/** Absolute values of one variant, each followed by its ratio to the reference. */
+export function referenceCells(
+  locale: string,
+  t: Translate,
+  row: Row,
+  reference: Result | undefined,
+): string[] {
+  return [
+    variantName(t, row.variant),
+    ...METRICS.flatMap((metric) => {
+      const value = measured(locale, metric, row.result[metric]);
+      if (!reference) return [value, '–'];
+      if (row.result === reference) return [value, formatFactor(locale, 1)];
+      return [value, relative(locale, t, reference[metric], row.result[metric])];
+    }),
+  ];
 }
 
 /** Absolute values of one variant, without any comparison. */

@@ -1,5 +1,9 @@
 {
   "illustrative": true,
+  "reference": {
+    "language": "c",
+    "variant": "gcc"
+  },
   "machines": {
     "sample-machine": "Sample machine"
   },

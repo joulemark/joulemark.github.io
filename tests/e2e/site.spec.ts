@@ -5,10 +5,13 @@ import { test } from './coverage.ts';
 const pages = [
   '/',
   '/de/',
-  '/components/',
-  '/de/components/',
+  '/results/',
+  '/de/results/',
+  '/languages/',
   '/languages/language-a/',
   '/de/languages/language-a/compare/',
+  '/components/',
+  '/de/components/',
 ];
 
 /** Collects console errors, which include Content Security Policy violations. */
@@ -101,7 +104,7 @@ test('the menu replaces the navigation on narrow screens', async ({ page, isMobi
 });
 
 test('the navigation never wraps', async ({ page }) => {
-  for (const width of [390, 760, 961, 1100]) {
+  for (const width of [390, 760, 961, 1089, 1100, 1121, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/de/');
     const header = await page.locator('header').boundingBox();
@@ -109,12 +112,42 @@ test('the navigation never wraps', async ({ page }) => {
   }
 });
 
+test('filters narrow the results and are kept in the address', async ({ page }) => {
+  await page.goto('/results/');
+  const groups = page.locator('[data-group]:visible');
+  const rows = page.locator('[data-group]:visible tbody tr:visible');
+  await page.getByRole('combobox', { name: 'Task' }).selectOption('n-body');
+  await page.getByRole('combobox', { name: 'Cores' }).selectOption('1');
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('language-b');
+  await expect(page).toHaveURL('/results/?task=n-body&cores=1&language=language-b');
+  await expect(groups).toHaveCount(1);
+  await expect(rows).toHaveCount(1);
+
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('language-b');
+  await expect(rows).toHaveCount(1);
+
+  await page.getByRole('combobox', { name: 'Category' }).selectOption('practice');
+  await expect(groups).toHaveCount(0);
+  await expect(page.getByText('No results match these filters.')).toBeVisible();
+});
+
+test('unknown filter values in the address are dropped', async ({ page }) => {
+  const seen = watch(page);
+  await page.goto('/results/?task=%3Cimg%20src%3Dx%3E&cores=99&language=__proto__&ref=1');
+  await expect(page).toHaveURL('/results/?ref=1');
+  await expect(page.locator('[data-group]:visible')).toHaveCount(3);
+  await expect(page.locator('main img')).toHaveCount(0);
+  expect(seen.errors).toEqual([]);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('every filter of the variant comparison has its own address', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Language A', exact: true }).click();
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Languages' }).click();
+    await page.getByRole('link', { name: 'Results : Language A' }).click();
     await page.getByRole('link', { name: 'Compare variants' }).click();
     const filter = (name: string) => page.getByRole('navigation', { name, exact: true });
     await filter('Task').getByRole('link', { name: 'binary-trees' }).click();
@@ -130,6 +163,13 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveURL('/languages/language-a/compare/n-body/s/sample-machine/aot/');
   });
 
+  test('the whole results table stays visible', async ({ page }) => {
+    await page.goto('/results/?task=n-body');
+    await expect(page.locator('[data-group]:visible')).toHaveCount(3);
+    await expect(page.locator('tbody tr:visible')).toHaveCount(8);
+    await expect(page.locator('[data-filters]')).toBeHidden();
+  });
+
   test('the comparison can still be switched', async ({ page }) => {
     await page.goto('/');
     await page.getByText('practice', { exact: true }).click();
@@ -139,3 +179,15 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('button', { name: /theme/i })).toBeHidden();
   });
 });
+
+for (const path of ['/feed.xml', '/de/feed.xml']) {
+  test(`${path} is well-formed XML`, async ({ page }) => {
+    await page.goto('/');
+    const root = await page.evaluate(async (url) => {
+      const text = await (await fetch(url)).text();
+      const xml = new DOMParser().parseFromString(text, 'application/xml');
+      return xml.querySelector('parsererror') ? 'invalid' : xml.documentElement.nodeName;
+    }, path);
+    expect(root).toBe('rss');
+  });
+}

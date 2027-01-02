@@ -1,0 +1,136 @@
+---
+import Card from '../../components/Card.astro';
+import DataTable from '../../components/DataTable.astro';
+import Notice from '../../components/Notice.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ResultFilters from '../../components/ResultFilters.astro';
+import sample from '../../data/results-sample.json';
+import taskData from '../../data/tasks.json';
+import { formatNumber, localeStaticPaths, translator } from '../../i18n/index.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { parseResults, STATUSES, type Entry, type Group } from '../../lib/results.ts';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = translator(locale);
+const data = parseResults(
+  sample,
+  Object.fromEntries(Object.entries(taskData.tasks).map(([id, task]) => [id, task.category])),
+);
+
+const columns = [
+  t('table.language'),
+  t('results.status'),
+  t('results.implementation'),
+  t('results.version'),
+  t('results.energy'),
+  t('results.time'),
+  t('results.power'),
+  t('results.memory'),
+  t('results.interval'),
+  t('results.measured'),
+];
+
+const number = (value: number, digits: number) => formatNumber(locale, value, digits);
+
+function cells(entry: Entry) {
+  const { measurement: m, status } = entry;
+  const label = t(`results.status.${status}`);
+  const missing = '–';
+  return [
+    data.languages[entry.language] ?? entry.language,
+    status === 'current' ? label : { status, label },
+    entry.implementation,
+    entry.version,
+    m ? number(m.energyJoules, 1) : missing,
+    m ? number(m.seconds, 2) : missing,
+    m ? number(m.energyJoules / m.seconds, 1) : missing,
+    m ? number(m.peakMemoryMiB, 0) : missing,
+    m ? m.energyInterval.map((value) => number(value, 1)).join('–') : missing,
+    m?.measured ?? missing,
+  ];
+}
+
+const title = (group: Group) =>
+  [
+    group.task,
+    t('results.group.size').replace('{size}', group.size),
+    t('results.group.cores').replace('{cores}', String(group.cores)),
+    `${group.machine.name} (${group.machine.cpu})`,
+  ].join(', ');
+
+const options = (values: string[], name: (value: string) => string = (value) => value) =>
+  [...new Set(values)].map((value) => ({ value, label: name(value) }));
+const filters = [
+  {
+    name: 'task',
+    label: t('results.filter.task'),
+    options: options(data.groups.map((group) => group.task)),
+  },
+  {
+    name: 'category',
+    label: t('results.filter.category'),
+    options: options(
+      data.groups.map((group) => group.category),
+      (id) => t(`category.${id as Group['category']}`),
+    ),
+  },
+  {
+    name: 'language',
+    label: t('table.language'),
+    options: options(
+      data.groups.flatMap((group) => group.entries.map((entry) => entry.language)).toSorted(),
+      (id) => data.languages[id] ?? id,
+    ),
+  },
+  {
+    name: 'cores',
+    label: t('results.filter.cores'),
+    options: options(data.groups.map((group) => String(group.cores)).toSorted()),
+  },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  description={t('results.lead')}
+  title={t('results.title')}
+  page="results/"
+>
+  {data.illustrative && <Notice>{t('notice.sample')}</Notice>}
+  <PageIntro title={t('results.title')} lead={t('results.lead')}>
+    <ResultFilters label={t('results.filter')} all={t('results.filter.all')} filters={filters} />
+  </PageIntro>
+  {data.groups.length === 0 && <p>{t('home.empty')}</p>}
+  <p data-empty hidden>
+    {t('results.filter.empty')}
+  </p>
+  {data.groups.map((group) => (
+    <div data-group data-task={group.task} data-category={group.category} data-cores={group.cores}>
+      <Card title={title(group)}>
+        <DataTable
+          caption={title(group)}
+          columns={columns}
+          rows={group.entries.map((entry) => cells(entry))}
+          rowData={group.entries.map((entry) => ({ 'data-language': entry.language }))}
+        />
+      </Card>
+    </div>
+  ))}
+  <Card title={t('results.legend')}>
+    <ul>
+      {STATUSES.filter((status) => status !== 'current').map((status) => (
+        <li>{t(`results.legend.${status}`)}</li>
+      ))}
+    </ul>
+  </Card>
+  <script is:inline src="/filters.js" defer></script>
+</BaseLayout>
+
+<style>
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+</style>

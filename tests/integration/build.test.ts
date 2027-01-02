@@ -64,6 +64,14 @@ for (const { file, html } of pages) {
   });
 }
 
+test('results are labeled as invented and show translated status labels', () => {
+  const page = (file: string) => pages.find((entry) => entry.file === file)?.html ?? '';
+  assert.match(page('results/index.html'), /Illustrative data\. Not measured\./);
+  assert.match(page('results/index.html'), />preliminary</);
+  assert.match(page('de/results/index.html'), />vorläufig</);
+  assert.match(page('de/results/index.html'), />12,4</);
+});
+
 test('numbers follow the locale', () => {
   const page = (file: string) => pages.find((entry) => entry.file === file)?.html ?? '';
   assert.match(page('index.html'), />1\.00</);
@@ -112,5 +120,40 @@ test('every filter state of a comparison is built, linked, and kept out of searc
     assert.ok(links.has(`/${state}`), `${state} is not linked`);
     const html = pages.find(({ file }) => file === `${state}index.html`)?.html ?? '';
     assert.match(html, /name="robots" content="noindex"/, state);
+  }
+});
+
+const structuredData = (html: string) =>
+  [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map(
+    (match) => JSON.parse(match[1] ?? '') as { '@graph': Record<string, unknown>[] },
+  );
+
+test('indexable pages, and only those, describe themselves in JSON-LD', () => {
+  for (const { file, html } of pages) {
+    const found = structuredData(html);
+    const expected = indexable.some((page) => page.file === file);
+    assert.equal(found.length, expected ? 1 : 0, file);
+    if (expected) assert.equal(found[0]?.['@graph'][1]?.['url'], address(file), file);
+  }
+});
+
+test('llms.txt lists exactly the indexable pages of its language', () => {
+  for (const prefix of ['', 'de/']) {
+    const body = readFileSync(join('dist', prefix, 'llms.txt'), 'utf8');
+    const listed = [...body.matchAll(/\]\(([^)]+\/)\)/g)].map((match) => match[1] ?? '');
+    const built = indexable.filter(({ file }) => file.startsWith('de/') === (prefix === 'de/'));
+    assert.deepEqual(listed.sort(), built.map(({ file }) => address(file)).sort());
+  }
+});
+
+test('every page links the feed of its language', () => {
+  for (const { file, html } of pages) {
+    const path = file.startsWith('de/') ? '/de/feed.xml' : '/feed.xml';
+    assert.match(
+      html,
+      new RegExp(`<link rel="alternate" type="application/rss\\+xml" title="[^"]+" href="${path}"`),
+      file,
+    );
+    assert.ok(existsSync(join('dist', path)), path);
   }
 });

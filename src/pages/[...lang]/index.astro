@@ -6,6 +6,7 @@ import Notice from '../../components/Notice.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import sample from '../../data/sample.json';
 import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import { pageText } from '../../i18n/pages.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { parseDataset } from '../../lib/factors.ts';
 import { localePath } from '../../lib/i18n-core.ts';
@@ -19,7 +20,7 @@ const t = translator(locale);
 const data = parseDataset(sample);
 ---
 
-<BaseLayout locale={locale} description={t('meta.description')} title={t('nav.home')} page="">
+<BaseLayout locale={locale} {...pageText(locale, '')} page="">
   {data.illustrative && <Notice>{t('notice.sample')}</Notice>}
   <PageIntro title={t('home.title')} lead={t('home.lead')} />
   <FactorComparison locale={locale} data={data} />

@@ -10,6 +10,7 @@ import PageIntro from '../../components/PageIntro.astro';
 import StatusLabel from '../../components/StatusLabel.astro';
 import Tabs from '../../components/Tabs.astro';
 import { localeStaticPaths, translator } from '../../i18n/index.ts';
+import { pageText } from '../../i18n/pages.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { localePath } from '../../lib/i18n-core.ts';
 
@@ -19,13 +20,7 @@ const { locale } = Astro.props;
 const t = translator(locale);
 ---
 
-<BaseLayout
-  locale={locale}
-  description={t('components.lead')}
-  title={t('components.title')}
-  page="components/"
-  noindex
->
+<BaseLayout locale={locale} {...pageText(locale, 'components/')} page="components/" noindex>
   <Notice>{t('notice.sample')}</Notice>
   <PageIntro title={t('components.title')} lead={t('components.lead')} />
   <CardGrid>

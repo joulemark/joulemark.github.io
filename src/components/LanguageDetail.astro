@@ -1,8 +1,16 @@
 ---
 import { translator } from '../i18n/index.ts';
 import { localePath } from '../lib/i18n-core.ts';
-import { METRIC_COLUMNS, valueCells } from '../lib/variant-table.ts';
-import { groups, METRICS, rows, languageName, machineName, type Catalog } from '../lib/variants.ts';
+import { METRIC_COLUMNS, referenceCells, valueCells } from '../lib/variant-table.ts';
+import {
+  groups,
+  METRICS,
+  rows,
+  referenceResult,
+  languageName,
+  machineName,
+  type Catalog,
+} from '../lib/variants.ts';
 import ActionLink from './ActionLink.astro';
 import Card from './Card.astro';
 import DataTable from './DataTable.astro';
@@ -16,17 +24,31 @@ interface Props {
 const { locale, catalog, id } = Astro.props;
 const t = translator(locale);
 const columns = [t('variant.column'), ...METRICS.map((m) => t(METRIC_COLUMNS[m].label))];
+const compared = [
+  t('variant.column'),
+  ...METRICS.flatMap((m) => {
+    const label = t(METRIC_COLUMNS[m].label);
+    return [label, `${label} ${t('language.reference')}`];
+  }),
+];
 const tables = (historic: boolean) =>
   groups(catalog, id).flatMap((group) => {
     const list = rows(catalog, id, group).filter((row) => row.variant.historic === historic);
     const title = `${group.task} · ${group.size} · ${machineName(catalog, group.machine)}`;
-    return list.length > 0 ? [{ title, rows: list.map((row) => valueCells(locale, t, row)) }] : [];
+    const reference = referenceResult(catalog, group);
+    const cells = list.map((row) =>
+      historic ? valueCells(locale, t, row) : referenceCells(locale, t, row, reference),
+    );
+    return list.length > 0 ? [{ title, rows: cells }] : [];
   });
 const standard = tables(false);
 const historic = tables(true);
 ---
 
 <PageIntro title={languageName(catalog, id)} lead={t('language.lead')}>
+  <p>
+    {t('language.reference.rule')} {t('compare.unclear.rule')}
+  </p>
   <div>
     <ActionLink href={localePath(locale, `languages/${id}/compare/`)}>
       {t('language.compare')}
@@ -38,7 +60,7 @@ const historic = tables(true);
   <Card title={table.title} scope={t('variant.interval')}>
     <DataTable
       caption={`${t('language.results')}: ${table.title}`}
-      columns={columns}
+      columns={compared}
       rows={table.rows}
     />
   </Card>

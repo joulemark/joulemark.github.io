@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { formatValue } from '../../src/i18n/index.ts';
 import { catalog, LANGUAGE_IDS } from '../../src/lib/languages.ts';
-import { measured, variantName } from '../../src/lib/variant-table.ts';
+import { measured, referenceCells, variantName } from '../../src/lib/variant-table.ts';
 import {
   differsOnlyIn,
   groups,
@@ -11,6 +11,7 @@ import {
   machineName,
   parseCatalog,
   ratio,
+  referenceResult,
   rows,
   statePath,
   states,
@@ -37,6 +38,7 @@ const result = {
 };
 const data = {
   illustrative: true,
+  reference: { language: 'x', variant: 'v' },
   machines: { m: 'M' },
   languages: { x: { name: 'X', variants: { v: variant } } },
   results: [result],
@@ -62,6 +64,8 @@ test('names what is wrong with a catalog', () => {
     [withVariant({ gcMode: 1 }), /gcMode/],
     [withVariant({ cores: 1.5 }), /cores/],
     [withVariant({ historic: 'no' }), /historic/],
+    [{ ...data, reference: null }, /reference/],
+    [{ ...data, reference: { language: 'x', variant: 'toString' } }, /reference/],
     [{ ...data, results: {} }, /list/],
     [{ ...data, results: [1] }, /object/],
     [withResult({ variant: 'toString' }), /unknown language or variant/],
@@ -123,6 +127,17 @@ test('the sample data is illustrative and agrees with the start page', () => {
     for (const metric of ['energyJoules', 'seconds', 'peakMemoryMiB'] as const)
       assert.equal(found?.[metric].median, entry[metric], `${entry.language} ${entry.task}`);
   }
+});
+
+test('the reference is looked up in the same group only', () => {
+  const group = { task: 'n-body', size: 'L', machine: 'sample-machine' } as const;
+  const found = referenceResult(catalog, group);
+  assert.equal(found?.variant, 'gcc');
+  assert.equal(referenceResult(catalog, { ...group, machine: 'other' }), undefined);
+  const row = rows(catalog, 'language-a', group)[0];
+  assert.ok(row);
+  const t = (key: string) => key;
+  assert.equal(referenceCells('en', t, row, undefined)[2], '–');
 });
 
 test('values and variant names follow the locale', () => {

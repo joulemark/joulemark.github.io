@@ -4,6 +4,7 @@ import { beforeAll, test } from 'vitest';
 import ActionLink from '../../src/components/ActionLink.astro';
 import BarList from '../../src/components/BarList.astro';
 import Card from '../../src/components/Card.astro';
+import DataTable from '../../src/components/DataTable.astro';
 import FactorComparison from '../../src/components/FactorComparison.astro';
 import LanguageMenu from '../../src/components/LanguageMenu.astro';
 import NavLinks from '../../src/components/NavLinks.astro';
@@ -23,12 +24,14 @@ import * as License from '../../src/pages/[...lang]/license.astro';
 import * as Method from '../../src/pages/[...lang]/method.astro';
 import * as Support from '../../src/pages/[...lang]/support.astro';
 import * as Home from '../../src/pages/[...lang]/index.astro';
+import * as Languages from '../../src/pages/[...lang]/languages/index.astro';
 import * as Language from '../../src/pages/[...lang]/languages/[language]/index.astro';
 import * as Compare from '../../src/pages/[...lang]/languages/[language]/compare/[...state].astro';
 import LanguageDetail from '../../src/components/LanguageDetail.astro';
 import VariantComparison from '../../src/components/VariantComparison.astro';
 import { catalog, LANGUAGE_IDS } from '../../src/lib/languages.ts';
 import { states, type Catalog } from '../../src/lib/variants.ts';
+import * as Results from '../../src/pages/[...lang]/results.astro';
 import type { Dataset } from '../../src/lib/factors.ts';
 
 let container: AstroContainer;
@@ -175,6 +178,19 @@ test('the language pages list all variants and keep historic ones apart', async 
   assert.match(c, /12,4 J/);
 });
 
+test('the overview links every language, and language pages compare with C', async () => {
+  assert.equal(Languages.getStaticPaths().length, 2);
+  const overview = await render(Languages.default, { locale: 'de' });
+  for (const id of LANGUAGE_IDS)
+    assert.match(overview, new RegExp(`href="/de/languages/${id}/compare/"`));
+  const html = await render(Language.default, { locale: 'en', language: 'language-a' });
+  assert.match(html, />Energy to C</);
+  assert.match(html, />1\.55</);
+  const c = await render(Language.default, { locale: 'en', language: 'c' });
+  assert.match(c, />1\.00</);
+  assert.match(c, /no clear difference/);
+});
+
 test('the comparison shows ratios only where the intervals are apart', async () => {
   const paths = Compare.getStaticPaths();
   const total = LANGUAGE_IDS.reduce((sum, id) => sum + states(catalog, id).length, 0);
@@ -212,6 +228,7 @@ test('the filters keep the other choices and skip groups without a baseline', as
   });
   const data: Catalog = {
     illustrative: false,
+    reference: { language: 'x', variant: 'a' },
     machines: { one: 'One', two: 'Two' },
     languages: {
       x: {
@@ -246,4 +263,34 @@ test('the filters keep the other choices and skip groups without a baseline', as
     await render(LanguageDetail, { locale: 'en', catalog: data, id: 'x' }),
     /Historic variants: binary-trees · L · One/,
   );
+});
+
+test('DataTable shows status cells and row attributes', async () => {
+  const html = await render(DataTable, {
+    caption: 'C',
+    columns: ['A', 'B'],
+    rows: [
+      ['x', { status: 'pending', label: 'ausstehend' }],
+      ['y', 'plain'],
+    ],
+    rowData: [{ 'data-language': 'x' }],
+  });
+  assert.match(html, /data-language="x"/);
+  assert.match(html, /class="open[^>]*>ausstehend</);
+  assert.match(html, />plain</);
+});
+
+test('the results page lists every result with labels and hidden filters', async () => {
+  assert.equal(Results.getStaticPaths().length, 2);
+  for (const [locale, energy, status] of [
+    ['en', '12.4', 'preliminary'],
+    ['de', '12,4', 'vorläufig'],
+  ]) {
+    const html = await render(Results.default, { locale });
+    assert.equal(html.match(/<tr[^>]*data-language=/g)?.length, 8);
+    assert.match(html, /<form data-filters[^>]*hidden/);
+    assert.match(html, new RegExp(`>${energy}<`));
+    assert.match(html, new RegExp(`>${status}<`));
+    assert.match(html, /–/);
+  }
 });

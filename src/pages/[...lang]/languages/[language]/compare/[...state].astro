@@ -2,10 +2,11 @@
 import Notice from '../../../../../components/Notice.astro';
 import VariantComparison from '../../../../../components/VariantComparison.astro';
 import { localeStaticPaths, translator } from '../../../../../i18n/index.ts';
+import { pageText } from '../../../../../i18n/pages.ts';
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import { catalog, LANGUAGE_IDS } from '../../../../../lib/languages.ts';
 import { isFilterState } from '../../../../../lib/pages.ts';
-import { languageName, statePath, states, type State } from '../../../../../lib/variants.ts';
+import { statePath, states, type State } from '../../../../../lib/variants.ts';
 
 export function getStaticPaths() {
   return localeStaticPaths().flatMap(({ params, props }) =>
@@ -32,16 +33,9 @@ interface Props {
 const { locale, language, path, selected } = Astro.props;
 const t = translator(locale);
 const page = `languages/${language}/compare/${path}` as const;
-const title = t('compare.title').replace('{language}', languageName(catalog, language));
 ---
 
-<BaseLayout
-  locale={locale}
-  description={`${title}. ${t('compare.lead')}`}
-  title={title}
-  page={page}
-  noindex={isFilterState(page)}
->
+<BaseLayout locale={locale} {...pageText(locale, page)} page={page} noindex={isFilterState(page)}>
   {catalog.illustrative && <Notice>{t('notice.sample')}</Notice>}
   <VariantComparison locale={locale} catalog={catalog} id={language} state={selected} />
 </BaseLayout>
