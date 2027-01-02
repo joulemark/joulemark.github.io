@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { test } from 'vitest';
+import sample from '../../src/data/results-sample.json';
+import { parseResults } from '../../src/lib/results.ts';
+
+const tasks = { 'n-body': 'original', 'json-transform': 'practice', odd: 'unknown' };
+const measured = {
+  task: 'n-body',
+  machine: 'm1',
+  cores: 1,
+  language: 'a',
+  implementation: 'x',
+  version: '1',
+  status: 'current',
+  energyJoules: 10,
+  seconds: 2,
+  peakMemoryMiB: 5,
+  energyInterval: [9, 11],
+  measured: '2027-01-01',
+};
+const pending = {
+  task: 'n-body',
+  machine: 'm1',
+  cores: 1,
+  language: 'b',
+  implementation: 'x',
+  version: '1',
+  status: 'pending',
+};
+const dataset = (...results: unknown[]) => ({
+  illustrative: true,
+  machines: { m1: { name: 'M', cpu: 'C' }, bad: {} },
+  languages: { a: 'A', b: 'B' },
+  sizes: { 'n-body': 'L', odd: 'L' },
+  results,
+});
+
+test('the sample is invented and valid', () => {
+  const data = parseResults(sample, tasks);
+  assert.equal(data.illustrative, true);
+  assert.equal(data.groups.length, 3);
+});
+
+test('only the same task, machine, and core count share a ranking', () => {
+  const { groups } = parseResults(
+    dataset(pending, { ...measured, language: 'b', version: '2', energyJoules: 10.5 }, measured, {
+      ...measured,
+      cores: 2,
+    }),
+    tasks,
+  );
+  assert.deepEqual(
+    groups.map((group) => [group.cores, group.entries.map((entry) => entry.status)]),
+    [
+      [1, ['current', 'current', 'pending']],
+      [2, ['current']],
+    ],
+  );
+  assert.equal(groups[0]?.entries[0]?.language, 'a');
+});
+
+test('unexpected data fails the build', () => {
+  const invalid: unknown[] = [
+    null,
+    { ...dataset(), illustrative: 'yes' },
+    { ...dataset(), machines: [] },
+    { ...dataset(), languages: { 'A b': 'A' } },
+    { ...dataset(), results: {} },
+    dataset(1),
+    dataset({ ...measured, task: 'toString' }),
+    dataset({ ...measured, task: 'odd' }),
+    dataset({ ...measured, task: 'json-transform' }),
+    dataset({ ...measured, machine: 'm2' }),
+    dataset({ ...measured, machine: 'bad' }),
+    dataset({ ...measured, cores: 1.5 }),
+    dataset({ ...measured, language: 'c' }),
+    dataset({ ...measured, version: '' }),
+    dataset({ ...measured, status: 'final' }),
+    dataset({ ...pending, energyJoules: 1 }),
+    dataset(measured, measured),
+    dataset({ ...measured, seconds: 0 }),
+    dataset({ ...measured, energyInterval: [11, 12] }),
+    dataset({ ...measured, energyInterval: 'wide' }),
+    dataset({ ...measured, measured: '2027-02-30' }),
+    dataset({ ...measured, measured: '2027-13-01' }),
+    dataset({ ...measured, measured: 'today' }),
+  ];
+  for (const input of invalid)
+    assert.throws(() => parseResults(input, tasks), Error, JSON.stringify(input));
+});

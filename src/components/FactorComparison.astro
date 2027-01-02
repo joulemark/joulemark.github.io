@@ -54,11 +54,8 @@ const measures = MEASURES.map((id) => ({ id, label: t(`measure.${id}`) }));
 
 {categories
   .filter((category) => category.rows.length > 0)
-  .map((category, index) => (
-    <Card
-      id={index === 0 ? 'factor-tables' : undefined}
-      title={`${t('home.table.title')}: ${category.label}`}
-    >
+  .map((category) => (
+    <Card title={`${t('home.table.title')}: ${category.label}`}>
       <DataTable
         caption={`${t('home.table.title')}: ${category.label}`}
         columns={[t('table.language'), ...measures.map((measure) => measure.label)]}

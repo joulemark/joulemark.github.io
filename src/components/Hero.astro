@@ -27,7 +27,7 @@ const commands = [
   <div class="intro">
     <PageIntro title={t('home.title')} lead={t('home.lead')}>
       <div class="links">
-        <ActionLink href="#factor-tables" primary>
+        <ActionLink href={localePath(locale, 'results/')} primary>
           {t('home.link.results')}
         </ActionLink>
         <ActionLink href={localePath(locale, 'method/')}>{t('home.link.method')}</ActionLink>

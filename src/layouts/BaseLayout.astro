@@ -4,8 +4,9 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { direction, locales, translator } from '../i18n/index.ts';
 import { feedPath } from '../lib/feed.ts';
-import { alternates, pageUrl } from '../lib/seo.ts';
+import { alternates, INDEXABLE, pageUrl } from '../lib/seo.ts';
 import { PREVIEW } from '../lib/site.ts';
+import { jsonLd } from '../lib/structured-data.ts';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -44,6 +45,13 @@ const t = translator(locale);
           <link rel="alternate" hreflang={lang} href={href} />
         ))}
       </>
+    )}
+    {page !== undefined && INDEXABLE.includes(page) && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={jsonLd({ locale, locales, page, title, description })}
+      />
     )}
     <link
       rel="alternate"
