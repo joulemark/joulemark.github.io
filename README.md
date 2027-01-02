@@ -41,6 +41,8 @@ Requires Node (version in `.node-version`), pnpm (version in `package.json`), an
   `default` holds the limits of every page, `pages` the ones a single page has instead.
 - The end-to-end tests check every built page against WCAG 2.2 A and AA (axe, both themes) and
   for sideways overflow at 320 px, also with wider text spacing.
+  The point charts are also checked for overlapping labels, which `src/lib/chart-labels.ts` places at
+  build time.
 - `just dev` starts the development server.
 - `just ci` checks, tests, and builds the site.
 
