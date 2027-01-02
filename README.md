@@ -15,6 +15,7 @@ Website that presents the Joulemark results.
   explorer, language pages, and variant comparison; marked as illustrative and validated at build
   time. The start page counts the current default-size results of each language's `headline`
   variants
+- The EU-27 CO₂ emission factor with its year and official source in `src/data/co2-factors.json`
 - The state of the public language repositories in `src/data/open-languages.json`, with the check date
 
 ## Does not contain
