@@ -6,6 +6,7 @@ import BarList from '../../src/components/BarList.astro';
 import Card from '../../src/components/Card.astro';
 import DataTable from '../../src/components/DataTable.astro';
 import FactorComparison from '../../src/components/FactorComparison.astro';
+import Hero from '../../src/components/Hero.astro';
 import LanguageMenu from '../../src/components/LanguageMenu.astro';
 import NavLinks from '../../src/components/NavLinks.astro';
 import PageIntro from '../../src/components/PageIntro.astro';
@@ -168,6 +169,13 @@ test('the content pages render in every locale', async () => {
   assert.match(contribute, /100\s%/);
   assert.match(await render(License.default, { locale: 'en' }), /CC BY 4\.0/);
   assert.match(await render(Method.default, { locale: 'en' }), /GCC/);
+});
+
+test('the hero links the results and the method and shows real commands', async () => {
+  const html = await render(Hero, { locale: 'de' });
+  assert.match(html, /href="\/de\/results\/"/);
+  assert.match(html, /href="\/de\/method\/"/);
+  assert.match(html, /just validate n-body/);
 });
 
 test('the language pages list all variants and keep historic ones apart', async () => {
