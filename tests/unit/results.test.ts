@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import sample from '../../src/data/results-sample.json';
-import { parseResults } from '../../src/lib/results.ts';
+import { extent, parseResults, scaleEnd } from '../../src/lib/results.ts';
 
 const tasks = { 'n-body': 'original', 'json-transform': 'practice', odd: 'unknown' };
 const measured = {
@@ -13,6 +13,7 @@ const measured = {
   version: '1',
   status: 'current',
   energyJoules: 10,
+  runs: [9, 10, 12],
   seconds: 2,
   peakMemoryMiB: 5,
   energyInterval: [9, 11],
@@ -43,10 +44,15 @@ test('the sample is invented and valid', () => {
 
 test('only the same task, machine, and core count share a ranking', () => {
   const { groups } = parseResults(
-    dataset(pending, { ...measured, language: 'b', version: '2', energyJoules: 10.5 }, measured, {
-      ...measured,
-      cores: 2,
-    }),
+    dataset(
+      pending,
+      { ...measured, language: 'b', version: '2', energyJoules: 10.5, runs: [10, 11] },
+      measured,
+      {
+        ...measured,
+        cores: 2,
+      },
+    ),
     tasks,
   );
   assert.deepEqual(
@@ -79,6 +85,10 @@ test('unexpected data fails the build', () => {
     dataset({ ...pending, energyJoules: 1 }),
     dataset(measured, measured),
     dataset({ ...measured, seconds: 0 }),
+    dataset({ ...measured, runs: undefined }),
+    dataset({ ...measured, runs: [] }),
+    dataset({ ...measured, runs: [10, -1] }),
+    dataset({ ...measured, runs: [9, 11, 12] }),
     dataset({ ...measured, energyInterval: [11, 12] }),
     dataset({ ...measured, energyInterval: 'wide' }),
     dataset({ ...measured, measured: '2027-02-30' }),
@@ -87,4 +97,12 @@ test('unexpected data fails the build', () => {
   ];
   for (const input of invalid)
     assert.throws(() => parseResults(input, tasks), Error, JSON.stringify(input));
+});
+
+test('the extent covers runs and interval, and the scale starts a little above it', () => {
+  const base = { ...measured, energyInterval: [9, 13] as [number, number] };
+  assert.deepEqual(extent(base), [9, 13]);
+  assert.deepEqual(extent({ ...base, runs: [8, 14] }), [8, 14]);
+  assert.equal(scaleEnd([base, { ...base, runs: [21.8] }]), 25);
+  assert.equal(scaleEnd([{ ...base, runs: [0.2], energyInterval: [0.1, 0.22] }]), 0.25);
 });

@@ -14,6 +14,9 @@
   --signal: #ffc247;
   --signal-fill: #ffc247;
   --on-signal-fill: #101722;
+  --series-1: #c98a00;
+  --series-2: #3d8fe0;
+  --series-3: #d4559f;
 }
 
 :root[data-theme='light'] {
@@ -30,6 +33,9 @@
   --signal: #8f5a00;
   --signal-fill: #ffc247;
   --on-signal-fill: #101722;
+  --series-1: #8f5a00;
+  --series-2: #1f6fc4;
+  --series-3: #b0307f;
 }
 
 @media (prefers-color-scheme: light) {
@@ -47,5 +53,8 @@
     --signal: #8f5a00;
     --signal-fill: #ffc247;
     --on-signal-fill: #101722;
+    --series-1: #8f5a00;
+    --series-2: #1f6fc4;
+    --series-3: #b0307f;
   }
 }
