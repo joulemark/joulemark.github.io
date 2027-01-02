@@ -1,8 +1,8 @@
 import data from '../data/sample.json';
-import taskData from '../data/tasks.json';
 import { datasetInput, resultsInput } from './derive.ts';
 import { parseDataset, type Category } from './factors.ts';
 import { parseResults } from './results.ts';
+import { taskData } from './tasks.ts';
 import { parseCatalog } from './variants.ts';
 
 const categories = Object.fromEntries(

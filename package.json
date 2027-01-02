@@ -6,18 +6,19 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "pnpm run tasks && astro dev",
+    "build": "pnpm run tasks && astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "pnpm run tasks && astro check",
     "lint": "eslint . && stylelint \"src/**/*.{css,astro}\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:unit": "vitest run --config vitest.unit.config.ts --coverage",
-    "test:integration": "vitest run --config vitest.integration.config.ts --coverage",
+    "test:unit": "pnpm run tasks && vitest run --config vitest.unit.config.ts --coverage",
+    "test:integration": "pnpm run tasks && vitest run --config vitest.integration.config.ts --coverage",
     "test:e2e": "playwright test",
     "test:budget": "vitest run --config vitest.budget.config.ts",
-    "test:language": "vitest run --config vitest.language.config.ts"
+    "test:language": "vitest run --config vitest.language.config.ts",
+    "tasks": "node scripts/tasks.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -39,7 +40,8 @@
     "stylelint-config-standard": "41.1.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.79.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   },
   "packageManager": "pnpm@12.31.0"
 }

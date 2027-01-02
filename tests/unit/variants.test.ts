@@ -193,3 +193,10 @@ test('values and variant names follow the locale', () => {
   assert.equal(variantName(t, { ...variant, gcMode: 'server' }), 'I 1, JIT, GC server, 1 cores');
   assert.equal(variantName(t, variant), 'I 1, JIT, 1 cores');
 });
+
+test('a task without results counts for real data, not for invented data', () => {
+  const tasks = { 'n-body': 'original', 'spectral-norm': 'original' } as const;
+  assert.deepEqual(Object.keys(datasetInput(catalog, tasks).tasks), ['n-body']);
+  const real = datasetInput({ ...catalog, illustrative: false }, tasks);
+  assert.deepEqual(Object.keys(real.tasks), ['n-body', 'spectral-norm']);
+});

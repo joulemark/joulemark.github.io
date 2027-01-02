@@ -13,14 +13,15 @@ import NavLinks from '../../src/components/NavLinks.astro';
 import OpenLanguages from '../../src/components/OpenLanguages.astro';
 import PageIntro from '../../src/components/PageIntro.astro';
 import StatusLabel from '../../src/components/StatusLabel.astro';
+import TaskDetail from '../../src/components/TaskDetail.astro';
 import Tabs from '../../src/components/Tabs.astro';
 import BaseLayout from '../../src/layouts/BaseLayout.astro';
 import NotFound from '../../src/pages/404.astro';
 import * as Components from '../../src/pages/[...lang]/components.astro';
 import * as Task from '../../src/pages/[...lang]/tasks/[task].astro';
 import * as Tasks from '../../src/pages/[...lang]/tasks/index.astro';
-import tasks from '../../src/data/tasks.json';
-import { TASK_IDS } from '../../src/lib/tasks.ts';
+import pin from '../../src/data/samples-pin.json';
+import { TASK_IDS, taskData } from '../../src/lib/tasks.ts';
 import * as About from '../../src/pages/[...lang]/about.astro';
 import * as Contribute from '../../src/pages/[...lang]/contribute.astro';
 import * as License from '../../src/pages/[...lang]/license.astro';
@@ -140,7 +141,8 @@ test('the pages render in every locale', async () => {
 });
 
 test('the task pages describe every task in every locale', async () => {
-  assert.deepEqual(Object.keys(tasks.tasks), [...TASK_IDS]);
+  assert.deepEqual(Object.keys(taskData.tasks), [...TASK_IDS]);
+  assert.equal(taskData.source.commit, pin.commit);
   assert.equal(Tasks.getStaticPaths().length, 2);
   assert.equal(Task.getStaticPaths().length, 2 * TASK_IDS.length);
   for (const locale of ['en', 'de']) {
@@ -149,10 +151,34 @@ test('the task pages describe every task in every locale', async () => {
       assert.match(overview, new RegExp(`tasks/${task}/`));
       const page = await render(Task.default, { locale, task });
       assert.match(page, new RegExp(`just run ${task} `));
-      assert.match(page, new RegExp(`samples/blob/[0-9a-f]+/tasks/${task}/README.md`));
+      assert.match(page, new RegExp(`samples/blob/${pin.commit}/tasks/${task}/README.md`));
     }
   }
   assert.match(await render(Task.default, { locale: 'de', task: 'n-body' }), /50\.000\.000/);
+});
+
+test('a task page shows arguments and standard input as the definition states them', async () => {
+  const task = {
+    ...taskData.tasks['n-body'],
+    constants: [],
+    sizes: [
+      {
+        name: 'S' as const,
+        value: '1000',
+        args: ['1000', '--fast'],
+        stdin: { path: 'S/input.txt', content: 'first line' },
+        checks: [{ type: 'numbers' as const, tolerance: '1e-8' }],
+      },
+      { name: 'L' as const, args: [], checks: [{ type: 'json' as const }] },
+    ],
+  };
+  const data = { ...taskData, tasks: { ...taskData.tasks, 'n-body': task } };
+  const html = await render(TaskDetail, { locale: 'en', id: 'n-body', data });
+  assert.match(html, /1000 --fast/);
+  assert.match(html, /first line/);
+  assert.match(html, /tasks\/n-body\/S\/input\.txt"/);
+  assert.match(html, /tolerance of 1e-8/);
+  assert.match(html, /compared as JSON/);
 });
 
 test('funding is off: no support route, footer link, or About paragraph', async () => {

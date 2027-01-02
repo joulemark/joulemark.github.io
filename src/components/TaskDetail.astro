@@ -1,7 +1,6 @@
 ---
-import data from '../data/tasks.json';
-import { translator } from '../i18n/index.ts';
-import type { TaskId } from '../lib/tasks.ts';
+import { translator, type MessageKey } from '../i18n/index.ts';
+import { SIZE_UNITS, taskData, type TaskId } from '../lib/tasks.ts';
 import ActionLink from './ActionLink.astro';
 import Card from './Card.astro';
 import CodeBlock from './CodeBlock.astro';
@@ -13,15 +12,25 @@ import Steps from './Steps.astro';
 interface Props {
   locale: string;
   id: TaskId;
+  data?: typeof taskData;
 }
-const { locale, id } = Astro.props;
+const { locale, id, data = taskData } = Astro.props;
 const t = translator(locale);
 const task = data.tasks[id];
-const constants = 'constants' in task ? task.constants : undefined;
-const expected = 'expected' in task ? task.expected : undefined;
-const bodies = 'bodies' in task ? task.bodies : undefined;
-const definition = `https://github.com/${data.source.repository}/blob/${data.source.commit}/tasks/${id}/README.md`;
-const sizes = Object.entries(task.sizes);
+const { constants, table, expected, sizes } = task;
+const folder = `https://github.com/${data.source.repository}/blob/${data.source.commit}/tasks/${id}`;
+const number = new Intl.NumberFormat(locale);
+const usesStdin = sizes.some((size) => size.stdin);
+// Arguments get a column of their own when they say more than the size itself.
+const showArguments = sizes.some(({ args, value }) => args.length > 0 && args.join(' ') !== value);
+const input = sizes.find((size) => size.stdin?.content !== undefined);
+const checks = new Map(
+  sizes.flatMap((size) => size.checks.map((check) => [JSON.stringify(check), check] as const)),
+);
+// The texts of a task may have fewer than four steps.
+const steps = [1, 2, 3, 4].map((step) => t(`task.${id}.step${step}` as MessageKey)).filter(Boolean);
+const heading = (name: string) =>
+  name === 'Body' ? t('task.body') : name === 'mass' ? t('task.mass') : name;
 ---
 
 <PageIntro title={id} lead={t(`task.${id}.summary`)}>
@@ -39,19 +48,16 @@ const sizes = Object.entries(task.sizes);
 </Card>
 
 <Card title={t('task.algorithm')}>
-  <Steps
-    ordered
-    items={(['step1', 'step2', 'step3', 'step4'] as const).map((step) => t(`task.${id}.${step}`))}
-  />
-  {constants && <CodeBlock code={constants} />}
+  <Steps ordered items={steps} />
+  {constants.length > 0 && <CodeBlock code={constants.join('\n')} />}
 </Card>
 
-{bodies && (
+{table && (
   <Card title={t('task.bodies')}>
     <DataTable
       caption={t('task.bodies')}
-      columns={[t('task.body'), 'x', 'y', 'z', 'vx', 'vy', 'vz', t('task.mass')]}
-      rows={bodies}
+      columns={(table[0] ?? []).map(heading)}
+      rows={table.slice(1)}
     />
   </Card>
 )}
@@ -62,7 +68,15 @@ const sizes = Object.entries(task.sizes);
 
 <Card title={t('task.io')}>
   <p>{t(`task.${id}.io`)}</p>
-  {expected && (
+  {input?.stdin?.content !== undefined && (
+    <>
+      <p>
+        {t('task.stdin.content')} {input.name}
+      </p>
+      <CodeBlock code={input.stdin.content} />
+    </>
+  )}
+  {expected !== undefined && (
     <>
       <p>{t('task.expected')}</p>
       <CodeBlock code={expected} />
@@ -73,21 +87,38 @@ const sizes = Object.entries(task.sizes);
 <Card title={t('task.sizes')}>
   <DataTable
     caption={t('task.sizes')}
-    columns={[t('task.size'), t(`task.unit.${task.sizeUnit as 'steps' | 'depth' | 'orders'}`)]}
-    rows={sizes.map(([size, value]) => [
-      size,
-      new Intl.NumberFormat(locale).format(Number(value.replaceAll(',', ''))),
+    columns={[
+      t('task.size'),
+      t(`task.unit.${SIZE_UNITS[id]}`),
+      ...(showArguments ? [t('task.args')] : []),
+      ...(usesStdin ? [t('task.stdin')] : []),
+    ]}
+    rows={sizes.map(({ name, value, args, stdin }) => [
+      name,
+      value === undefined ? '–' : number.format(Number(value)),
+      ...(showArguments ? [args.join(' ') || '–'] : []),
+      ...(usesStdin ? [stdin?.path ?? '–'] : []),
     ])}
   />
+  {usesStdin && (
+    <div>
+      {sizes.map(
+        ({ stdin }) =>
+          stdin && <ActionLink href={`${folder}/${stdin.path}`}>{stdin.path}</ActionLink>,
+      )}
+    </div>
+  )}
 </Card>
 
 <Card title={t('task.check')}>
-  <p>{t(`task.${id}.check`)}</p>
+  {[...checks.values()].map(({ type, tolerance }) => (
+    <p>{t(`task.check.${type}`).replace('{tolerance}', tolerance ?? '')}</p>
+  ))}
 </Card>
 
 <Card title={t('task.reproduce')} scope={t('task.reproduce.lead')}>
   <CodeBlock code={`just run ${id} <variant> S\njust validate ${id} <variant>`} />
   <div>
-    <ActionLink href={definition}>{t('task.definition')}</ActionLink>
+    <ActionLink href={`${folder}/README.md`}>{t('task.definition')}</ActionLink>
   </div>
 </Card>
