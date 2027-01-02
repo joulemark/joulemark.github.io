@@ -17,7 +17,10 @@ export interface Machine {
 }
 
 export interface Measurement {
+  /** Median of `runs`. */
   energyJoules: number;
+  /** Energy of every single run. */
+  runs: number[];
   seconds: number;
   peakMemoryMiB: number;
   /** Lower and upper bound of the energy. */
@@ -39,6 +42,7 @@ export interface Group {
   task: string;
   category: Category;
   size: string;
+  machineId: string;
   machine: Machine;
   cores: number;
   /** Sorted by energy, lowest first; pending entries last. */
@@ -67,11 +71,31 @@ const isDate = (value: unknown): value is string =>
 
 const MEASURED_FIELDS = [
   'energyJoules',
+  'runs',
   'seconds',
   'peakMemoryMiB',
   'energyInterval',
   'measured',
 ] as const;
+
+function median(values: number[]): number {
+  const sorted = values.toSorted((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  const upper = sorted[middle] ?? 0;
+  return sorted.length % 2 ? upper : ((sorted[middle - 1] ?? 0) + upper) / 2;
+}
+
+/** Everything a result covers: all its runs and its confidence interval. */
+export function extent({ runs, energyInterval }: Measurement): [number, number] {
+  return [Math.min(...runs, energyInterval[0]), Math.max(...runs, energyInterval[1])];
+}
+
+/** End of a chart scale that starts at zero: the next half power of ten. */
+export function scaleEnd(measurements: Measurement[]): number {
+  const highest = Math.max(...measurements.map((measurement) => extent(measurement)[1]));
+  const step = 10 ** Math.floor(Math.log10(highest)) / 2;
+  return Math.ceil(highest / step) * step;
+}
 
 function parseMeasurement(result: Record<string, unknown>, where: string): Measurement {
   const { energyJoules, seconds, peakMemoryMiB, energyInterval, measured } = result;
@@ -80,8 +104,14 @@ function parseMeasurement(result: Record<string, unknown>, where: string): Measu
   const [low, high] = Array.isArray(energyInterval) ? (energyInterval as unknown[]) : [];
   if (!isPositive(low) || !isPositive(high) || low > energyJoules || high < energyJoules)
     throw new Error(`${where}: "energyInterval" must enclose the energy`);
+  const { runs } = result;
+  if (!Array.isArray(runs) || runs.length === 0 || !runs.every(isPositive))
+    throw new Error(`${where}: "runs" must be a list of positive numbers`);
+  // Values are published rounded to one decimal.
+  if (Math.abs(median(runs) - energyJoules) > 0.05)
+    throw new Error(`${where}: the energy must be the median of "runs"`);
   if (!isDate(measured)) throw new Error(`${where}: "measured" must be a date (YYYY-MM-DD)`);
-  return { energyJoules, seconds, peakMemoryMiB, energyInterval: [low, high], measured };
+  return { energyJoules, runs, seconds, peakMemoryMiB, energyInterval: [low, high], measured };
 }
 
 /** Data is external input: anything unexpected fails the build. */
@@ -133,6 +163,7 @@ export function parseResults(input: unknown, tasks: Record<string, string>): Res
       task,
       category,
       size,
+      machineId: machine,
       machine: { name: details['name'], cpu: details['cpu'] },
       cores,
       entries: [],
